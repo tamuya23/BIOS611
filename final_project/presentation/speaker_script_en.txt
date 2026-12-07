@@ -1,0 +1,62 @@
+Dose, Duration, and Cellular Response
+Muyao Tang — BIOS 611 Final Project
+Suggested rehearsal script; official speaking time not yet specified.
+Full version: approximately 6–8 minutes. Short version: approximately 4–5 minutes.
+
+SLIDE 1: Dose, Duration, and Cellular Response
+I used the Kaggle Mechanisms of Action dataset to study how cells respond to drug treatment. My project asks two questions. First, how do cell scores differ across the recorded dose and time groups? Second, does gene expression help predict cell scores for drugs that were not used to train the model? The files contain about twenty-four thousand measurement records and three thousand two hundred eighty-eight treated drugs.
+
+SLIDE 2: Repeated measurements stay together
+The main preparation issue was repeated measurement. I found no missing entries or duplicate signature IDs, but the number of measurements per drug ranged from one to seven hundred eighteen. I standardized each feature using vehicle controls from the same time and dose group. The cell score is the mean of one hundred standardized cell features. Zero is the control average. The gene score summarizes the size of changes across seven hundred seventy-two gene features using root mean square. I calculated these scores for each record, then averaged repeated records within each condition. For the first three figures, I kept the same 3,084 drugs measured in all six conditions. D1 and D2 are the recorded categories. Their actual concentrations are unavailable.
+
+SLIDE 3: The negative tail pulls the mean downward
+The first figure compares the distributions. Time is on the horizontal axis, and cell score is on the vertical axis. Blue is D1 and orange is D2. The boxes show the middle half of the drugs, and the line inside each box is the median. Most scores lie in a fairly narrow range, so the left panel enlarges that range. The right panel keeps the complete range. D1 has a noticeable negative tail. At seventy-two hours, its mean is minus point seven one, but its median is minus point one four. That difference shows why the average alone does not describe a typical drug very well.
+
+SLIDE 4: D2 has higher mean cell scores at each time
+I then compared D1 and D2 within the same drug at the same time. The left panel shows the mean scores over time. The right panel directly shows D2 minus D1. The mean differences are point five two, point three seven, and point four zero at twenty-four, forty-eight, and seventy-two hours. All three intervals are above zero. I obtained these intervals by resampling whole drugs two thousand times, keeping their six conditions together. They describe uncertainty in the mean difference. They do not show the spread of individual drug responses. The time pattern is also not a steady decrease: the average falls by forty-eight hours and changes less afterward.
+
+SLIDE 5: Larger gene departures accompany lower cell scores
+For this plot, each point is one drug averaged across the same six conditions. The horizontal axis measures the size of gene-expression departure, and the vertical axis is average cell score. Drugs farther to the right generally have lower cell scores. Pearson's correlation is minus point eight eight, while Spearman's rank correlation is minus point four seven. This difference suggests that the large-response tail has considerable influence on the linear relationship. The two interval boundaries describe uncertainty in the fitted mean line. Individual drugs vary much more widely. This plot shows an association between measured responses. It does not establish that the expression changes caused the cell-score changes.
+
+SLIDE 6: Gene information lowers error on unseen drugs
+I fit two linear regression models. Both use time, dose, and their interaction. The second also uses the gene score. I split by drug ID, with 2,630 drugs for training and 658 for testing. All measurements from a drug stayed in one set, and each drug had equal total weight. In the left panel, points closer to the diagonal have better predictions. Adding the gene score reduced test RMSE from one point two zero six to point seven six six, about thirty-six and a half percent. The paired confidence interval for the reduction is point two eight eight to point five nine eight. About sixty-nine percent of test drugs also had lower mean absolute error. Some strong responses remain poorly predicted. This model requires measured gene expression.
+
+SLIDE 7: Main findings and next steps
+My main finding is that D2 has a higher average cell score than D1 at each time, but individual drugs have a much wider range of responses. The gene summary also adds information beyond time and dose when predicting unseen drugs. The interpretation is limited by the processed features and the lack of concentrations and batch information. Averaging one hundred cell features can hide cell-line differences. My next steps would be to examine specific cell lines and repeat the training and test split to assess how stable the prediction gain is.
+
+SLIDE 8: The report is generated from the project files
+The repository includes the data-download script, analysis scripts, figures, report source, Dockerfile, and Makefile. Running make report dot pdf downloads and checks the inputs and builds the analysis and report. Make check verifies key outputs. A clean native build reproduced all six result tables exactly. Docker configuration is included, but I have not yet verified execution inside the container. The README documents the reproduction commands. Thank you.
+
+SHORT VERSION — same eight main slides
+
+SLIDE 1: Dose, Duration, and Cellular Response
+I used the Kaggle MoA data to ask how cell scores differ by dose and time, and whether gene expression improves prediction for unseen drugs. The data include 23,814 records and 3,288 treated drugs.
+
+SLIDE 2: Repeated measurements stay together
+I standardized the features against matching vehicle controls and averaged repeated records within each drug and condition. The cell score averages 100 standardized cell features, with control reference zero. The gene score measures the overall size of expression changes. Figures one to three use the same 3,084 drugs with all six conditions. D1 and D2 are categories with unknown concentrations.
+
+SLIDE 3: The negative tail pulls the mean downward
+Here the same drugs appear in all six groups. The left panel enlarges the central range and the right panel shows the full range. D1 has a longer negative tail. At seventy-two hours, the mean is minus point seven one while the median is minus point one four. A small group of strong negative responses pulls down the average.
+
+SLIDE 4: D2 has higher mean cell scores at each time
+This is a paired comparison. I subtract D1 from D2 for each drug at each time. The mean differences are point five two, point three seven, and point four zero, and all three intervals are above zero. The intervals come from resampling whole drugs. They describe uncertainty in the average difference.
+
+SLIDE 5: Larger gene departures accompany lower cell scores
+Each point now represents one drug averaged over six conditions. Larger gene-expression departures tend to accompany lower cell scores. Pearson correlation is minus point eight eight, but rank correlation is minus point four seven. The large-response tail matters. This is a descriptive association, so I evaluated prediction separately.
+
+SLIDE 6: Gene information lowers error on unseen drugs
+The two models use time, dose, and their interaction, and the second adds gene score. I held out entire drugs: 2,630 for training and 658 for testing. Adding gene score reduced test RMSE from one point two zero six to point seven six six, a thirty-six point five percent reduction. The paired interval for the reduction is above zero. About sixty-nine percent of test drugs had smaller average absolute errors, although some strong responses remain difficult to predict.
+
+SLIDE 7: Main findings and next steps
+The dose-category difference is clear in the means, while the distributions show substantial drug-to-drug variation. Gene information improves prediction. Next, I would examine particular cell lines and repeat the train/test split. Concentrations and batch information remain important limitations.
+
+SLIDE 8: The report is generated from the project files
+The Makefile rebuilds the analysis and report from checked input files. A clean native build reproduced the result tables. The repository includes Docker configuration and reproduction instructions, with container verification still pending. Thank you.
+
+BACKUP SLIDES — use only if needed for questions
+
+SLIDE 9: Dataset structure and sample counts
+One row in the original feature table is a measurement signature, not a patient or a unique drug. The drug-ID file lets me recognize repeated measurements. No entries are missing within the input tables, but some drugs do not appear in every dose and time combination. That is why the complete cohort contains fewer drugs. The MoA-label file describes the dataset, but those labels are not the outcomes predicted in this analysis.
+
+SLIDE 10: Model and uncertainty details
+The star in the model formula includes the main effects and their interaction. I treat time as categorical, so I do not require a straight time trend. Each condition receives weight one divided by the number of observed conditions for its drug. This gives every drug the same total weight. For the test-error comparison, each bootstrap sample selects the same test drugs for both models. The models stay fixed, so these intervals measure uncertainty from test-drug sampling. This was one held-out split rather than cross-validation.

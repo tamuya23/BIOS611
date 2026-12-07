@@ -1,0 +1,26 @@
+# Rebuildable data and outputs
+source_data/*.csv
+source_data/*.zip
+source_data/*.part
+derived/
+figures/
+report.html
+report.pdf
+report.knit.md
+report.utf8.md
+report_files/
+validation/
+
+# R, editors, and operating system files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.DS_Store
+__pycache__/
+*.pyc
+*.swp
+*.tmp
+.env
+.venv/
+

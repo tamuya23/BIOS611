@@ -1,0 +1,26 @@
+[
+  {
+    "file": "train_drug.csv",
+    "url": "https://raw.githubusercontent.com/pablormier/kaggle-lish-moa-annotated/dd5df1650c25c88617759cf07506372f7f9a0a64/dataset/kaggle/train_drug.csv.zip",
+    "mirror_commit": "dd5df1650c25c88617759cf07506372f7f9a0a64",
+    "csv_sha256": "8e923782deb02bc70f15224ea239192a1c7f6b7b7a90c0e0eb858b04529d06b5",
+    "zip_sha256": "66e317d312fd813ca5c4aae0e42e62931bfce349a0abddc6caed68f9f77ae6c9",
+    "csv_bytes": 547737
+  },
+  {
+    "file": "train_targets_scored.csv",
+    "url": "https://raw.githubusercontent.com/pablormier/kaggle-lish-moa-annotated/dd5df1650c25c88617759cf07506372f7f9a0a64/dataset/kaggle/train_targets_scored.csv.zip",
+    "mirror_commit": "dd5df1650c25c88617759cf07506372f7f9a0a64",
+    "csv_sha256": "c4f5d4739ac0db400596367c56674743214ab3eb6ceb5e8615287ab96b436811",
+    "zip_sha256": "48fec5bead191f1eb3017e1ccdf0ed9645c88411a2aeb65a18c3a842d3a739ce",
+    "csv_bytes": 10125786
+  },
+  {
+    "file": "train_features.csv",
+    "url": "https://raw.githubusercontent.com/pablormier/kaggle-lish-moa-annotated/dd5df1650c25c88617759cf07506372f7f9a0a64/dataset/kaggle/train_features.csv.zip",
+    "mirror_commit": "dd5df1650c25c88617759cf07506372f7f9a0a64",
+    "csv_sha256": "890c6c9a043e97228bc937b643e515bc3e03c889e02910acc435e10326aeb15b",
+    "zip_sha256": "2081576bfa7c7c2b01480cf3968cc1d5f31d360151a8ba10fbf55411c94413b3",
+    "csv_bytes": 156340282
+  }
+]

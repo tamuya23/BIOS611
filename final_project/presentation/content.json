@@ -1,0 +1,456 @@
+{
+  "metadata": {
+    "title": "Dose, Duration, and Cellular Response",
+    "author": "Muyao Tang",
+    "course": "BIOS 611 Final Project",
+    "language": "English slides and spoken script, Chinese explanation",
+    "main_slide_count": 8,
+    "backup_slide_count": 2,
+    "official_presentation_duration": "Not specified in the supplied course material",
+    "rehearsal_plan": "Approximately 6–8 minutes for the eight main slides. Adjust after confirming the course time limit.",
+    "estimated_main_seconds": 475,
+    "short_plan_seconds": 275,
+    "github_status": "Deferred at the user’s request. No remote URL is claimed.",
+    "docker_status": "Configuration provided; actual container execution not yet verified. Update only after a successful real Docker run.",
+    "notes": "All reported values come from the current project artifacts. Figure1–3 use complete drugs; held-out prediction uses all eligible treated drugs.",
+    "slide_chart_notes": [
+      "Slide3 uses editable boxplots without the report’s violin layer. The cohort and boxplot summaries are unchanged.",
+      "Slide5 shows the pointwise mean-line interval as two boundary lines. The report shades the same interval."
+    ],
+    "main_script_word_count": 801
+  },
+  "slides": [
+    {
+      "number": 1,
+      "id": "questions",
+      "section": "main",
+      "title": "Dose, Duration, and Cellular Response",
+      "subtitle": "Kaggle Mechanisms of Action data",
+      "bullets": [
+        "How do cell scores differ across dose and time groups?",
+        "Does gene expression improve prediction for unseen drugs?"
+      ],
+      "callouts": [
+        "23,814 measurement records",
+        "3,288 treated drugs"
+      ],
+      "figure_stem": null,
+      "layout": "title_and_questions",
+      "visual_hint": "Plain academic title slide. Show the two questions clearly and a compact dataset-size line. Avoid decorative medical imagery.",
+      "source_refs": [
+        "report.Rmd",
+        "derived/audit.csv",
+        "https://www.kaggle.com/competitions/lish-moa/data"
+      ],
+      "english_spoken_script": "I used the Kaggle Mechanisms of Action dataset to study how cells respond to drug treatment. My project asks two questions. First, how do cell scores differ across the recorded dose and time groups? Second, does gene expression help predict cell scores for drugs that were not used to train the model? The files contain about twenty-four thousand measurement records and three thousand two hundred eighty-eight treated drugs.",
+      "chinese_explanation": "开场只讲清楚数据和两个问题。研究对象是实验中的药物处理记录，不是病人的临床治疗结果。MoA 是数据集名称；本项目没有把机制标签分类作为研究目标。",
+      "estimated_seconds": 40,
+      "short_spoken_script": "I used the Kaggle MoA data to ask how cell scores differ by dose and time, and whether gene expression improves prediction for unseen drugs. The data include 23,814 records and 3,288 treated drugs.",
+      "short_seconds": 25
+    },
+    {
+      "number": 2,
+      "id": "preparation",
+      "section": "main",
+      "title": "Repeated measurements stay together",
+      "subtitle": "Control-based scores and a common set of drugs",
+      "bullets": [
+        "Standardize each feature against its matching vehicle controls.",
+        "Calculate scores per record, then average repeats within drug, dose, and time.",
+        "Use the same 3,084 complete drugs for Figures 1–3."
+      ],
+      "score_definitions": [
+        {
+          "label": "Cell score",
+          "definition": "Mean of 100 standardized cell features",
+          "reference": "0 is the control average"
+        },
+        {
+          "label": "Gene score",
+          "definition": "RMS of 772 standardized gene features",
+          "reference": "Larger values mean greater departure from controls"
+        }
+      ],
+      "footnote": "D1 and D2 are recorded categories. Numerical concentrations are unavailable.",
+      "figure_stem": null,
+      "layout": "two_score_cards_and_preparation",
+      "visual_hint": "Two score-definition columns with a small preparation sequence below. Put the no-missing/duplicate audit detail in speaker notes or backup, not a crowded slide.",
+      "source_refs": [
+        "scripts/01_prepare.R",
+        "scripts/06_statistical_summaries.R",
+        "derived/audit.csv",
+        "derived/cohort_summary.csv"
+      ],
+      "english_spoken_script": "The main preparation issue was repeated measurement. I found no missing entries or duplicate signature IDs, but the number of measurements per drug ranged from one to seven hundred eighteen. I standardized each feature using vehicle controls from the same time and dose group. The cell score is the mean of one hundred standardized cell features. Zero is the control average. The gene score summarizes the size of changes across seven hundred seventy-two gene features using root mean square. I calculated these scores for each record, then averaged repeated records within each condition. For the first three figures, I kept the same 3,084 drugs measured in all six conditions. D1 and D2 are the recorded categories. Their actual concentrations are unavailable.",
+      "chinese_explanation": "这一页最重要的是“单位是药物，而不是把每一行都当成独立药物”。先标准化每个特征，再在每条原始记录上算两个分数，最后在同药、同时间、同剂量内平均。细胞分数 0 对应对照平均值，不能换算成存活百分比。基因 RMS 描述变化大小，对照本身有噪声，所以参考值约为 1。没有缺失单元格不等于每一种药都有完整六个条件。",
+      "estimated_seconds": 75,
+      "short_spoken_script": "I standardized the features against matching vehicle controls and averaged repeated records within each drug and condition. The cell score averages 100 standardized cell features, with control reference zero. The gene score measures the overall size of expression changes. Figures one to three use the same 3,084 drugs with all six conditions. D1 and D2 are categories with unknown concentrations.",
+      "short_seconds": 40
+    },
+    {
+      "number": 3,
+      "id": "distributions",
+      "section": "main",
+      "title": "The negative tail pulls the mean downward",
+      "subtitle": "Figure 1. Cell-score distributions",
+      "bullets": [
+        "At 72 h in D1: mean −0.71, median −0.14."
+      ],
+      "figure_stem": "figure1_cell_distributions",
+      "layout": "large_figure",
+      "visual_hint": "Editable boxplots with central and full-range panels. Use the same complete cohort and boxplot statistics as the report. The slide omits the report’s violin layer.",
+      "source_refs": [
+        "figures/figure1_cell_distributions.png",
+        "derived/cohort_summary.csv"
+      ],
+      "english_spoken_script": "The first figure compares the distributions. Time is on the horizontal axis, and cell score is on the vertical axis. Blue is D1 and orange is D2. The boxes show the middle half of the drugs, and the line inside each box is the median. Most scores lie in a fairly narrow range, so the left panel enlarges that range. The right panel keeps the complete range. D1 has a noticeable negative tail. At seventy-two hours, its mean is minus point seven one, but its median is minus point one four. That difference shows why the average alone does not describe a typical drug very well.",
+      "chinese_explanation": "讲图顺序：横轴时间，纵轴细胞分数，蓝 D1、橙 D2，再指出箱内中位数和长尾。PPT 使用可编辑箱线图，报告在同一分析上另外叠加了小提琴密度层。左图为了看清主要分布而放大，右图保留完整范围；所有数值仍参加统计计算。重点数字是 72 h D1 的均值 −0.71 和中位数 −0.14，相差较大表示少数很低的值把均值向下拉。不要把“更低”直接说成“药效更好”。",
+      "estimated_seconds": 65,
+      "short_spoken_script": "Here the same drugs appear in all six groups. The left panel enlarges the central range and the right panel shows the full range. D1 has a longer negative tail. At seventy-two hours, the mean is minus point seven one while the median is minus point one four. A small group of strong negative responses pulls down the average.",
+      "short_seconds": 35
+    },
+    {
+      "number": 4,
+      "id": "paired_effects",
+      "section": "main",
+      "title": "D2 has higher mean cell scores at each time",
+      "subtitle": "Figure 2. Paired comparisons of the same drugs",
+      "bullets": [
+        "Mean D2 − D1 differences: 0.52, 0.37, and 0.40.",
+        "All three pointwise 95% intervals are above zero."
+      ],
+      "figure_stem": "figure2_paired_effects",
+      "layout": "large_figure",
+      "visual_hint": "Keep both panels, including the zero reference and CI labels. Emphasize the subtraction direction in the slide subtitle or note.",
+      "source_refs": [
+        "figures/figure2_paired_effects.png",
+        "derived/dose_effects.csv",
+        "scripts/06_statistical_summaries.R"
+      ],
+      "english_spoken_script": "I then compared D1 and D2 within the same drug at the same time. The left panel shows the mean scores over time. The right panel directly shows D2 minus D1. The mean differences are point five two, point three seven, and point four zero at twenty-four, forty-eight, and seventy-two hours. All three intervals are above zero. I obtained these intervals by resampling whole drugs two thousand times, keeping their six conditions together. They describe uncertainty in the mean difference. They do not show the spread of individual drug responses. The time pattern is also not a steady decrease: the average falls by forty-eight hours and changes less afterward.",
+      "chinese_explanation": "先明确右图差值方向是 D2 减 D1。三条区间都在 0 的右侧，支持 D2 的平均处理后细胞分数更高。每次 bootstrap 抽的是整种药，六个条件一起保留。CI 的宽度是平均差估计的不确定性，不能说有 95% 的药物在里面。D1/D2 浓度顺序未知，所以不能把图解释成某个剂量浓度的临床疗效比较。",
+      "estimated_seconds": 65,
+      "short_spoken_script": "This is a paired comparison. I subtract D1 from D2 for each drug at each time. The mean differences are point five two, point three seven, and point four zero, and all three intervals are above zero. The intervals come from resampling whole drugs. They describe uncertainty in the average difference.",
+      "short_seconds": 35
+    },
+    {
+      "number": 5,
+      "id": "association",
+      "section": "main",
+      "title": "Larger gene departures accompany lower cell scores",
+      "subtitle": "Figure 3. One average point per drug",
+      "bullets": [
+        "Pearson r = −0.88. Spearman rho = −0.47.",
+        "The large-response tail contributes to the strong linear association."
+      ],
+      "figure_stem": "figure3_gene_cell_association",
+      "layout": "large_figure",
+      "visual_hint": "Editable scatterplot with the OLS mean line and two pointwise 95% bootstrap confidence-boundary lines. Report version uses a shaded ribbon between the same limits.",
+      "source_refs": [
+        "figures/figure3_gene_cell_association.png",
+        "derived/association_correlations.csv",
+        "scripts/06_statistical_summaries.R"
+      ],
+      "english_spoken_script": "For this plot, each point is one drug averaged across the same six conditions. The horizontal axis measures the size of gene-expression departure, and the vertical axis is average cell score. Drugs farther to the right generally have lower cell scores. Pearson's correlation is minus point eight eight, while Spearman's rank correlation is minus point four seven. This difference suggests that the large-response tail has considerable influence on the linear relationship. The two interval boundaries describe uncertainty in the fitted mean line. Individual drugs vary much more widely. This plot shows an association between measured responses. It does not establish that the expression changes caused the cell-score changes.",
+      "chinese_explanation": "一个点是一种药的六条件平均，解决重复条件被当作独立点的问题。横轴越右，基因整体偏离对照越大；纵轴越低，平均细胞分数越低。Pearson 使用数值大小，Spearman 使用排名，两者差异提示尾部响应和非均匀关系值得注意。PPT 的两条区间边界线对应平均回归线的点态置信区间；报告把相同上下界之间画成阴影。它们都不是新药物的预测范围。",
+      "estimated_seconds": 60,
+      "short_spoken_script": "Each point now represents one drug averaged over six conditions. Larger gene-expression departures tend to accompany lower cell scores. Pearson correlation is minus point eight eight, but rank correlation is minus point four seven. The large-response tail matters. This is a descriptive association, so I evaluated prediction separately.",
+      "short_seconds": 35
+    },
+    {
+      "number": 6,
+      "id": "prediction",
+      "section": "main",
+      "title": "Gene information lowers error on unseen drugs",
+      "subtitle": "Figure 4. 658 test drugs excluded from model fitting",
+      "bullets": [
+        "Test RMSE: 1.206 to 0.766, a 36.5% reduction.",
+        "Paired reduction: 0.440, with a 95% interval of 0.288 to 0.598."
+      ],
+      "callouts": [
+        "2,630 training drugs",
+        "658 test drugs"
+      ],
+      "figure_stem": "figure4_model_validation",
+      "layout": "large_figure",
+      "visual_hint": "Retain the prediction panel and the model-error comparison. The headline should communicate the held-out result, not claim causal or clinical prediction.",
+      "source_refs": [
+        "figures/figure4_model_validation.png",
+        "derived/model_uncertainty.csv",
+        "derived/prediction_gain.csv",
+        "scripts/04_regression.R"
+      ],
+      "english_spoken_script": "I fit two linear regression models. Both use time, dose, and their interaction. The second also uses the gene score. I split by drug ID, with 2,630 drugs for training and 658 for testing. All measurements from a drug stayed in one set, and each drug had equal total weight. In the left panel, points closer to the diagonal have better predictions. Adding the gene score reduced test RMSE from one point two zero six to point seven six six, about thirty-six and a half percent. The paired confidence interval for the reduction is point two eight eight to point five nine eight. About sixty-nine percent of test drugs also had lower mean absolute error. Some strong responses remain poorly predicted. This model requires measured gene expression.",
+      "chinese_explanation": "模型 1 是时间、剂量及交互，模型 2 在相同结构上增加基因分数。按 drug ID 做 80/20 划分，不能按原始记录随机拆。左图看实测值与预测值是否靠近对角线；右图 RMSE 越小越好。36.5% 指 RMSE 的相对降低幅度。69.3% 指单个药物平均绝对误差下降的药物比例。置信区间只重抽测试药物，固定已经拟合的两个模型和当前划分。",
+      "estimated_seconds": 80,
+      "short_spoken_script": "The two models use time, dose, and their interaction, and the second adds gene score. I held out entire drugs: 2,630 for training and 658 for testing. Adding gene score reduced test RMSE from one point two zero six to point seven six six, a thirty-six point five percent reduction. The paired interval for the reduction is above zero. About sixty-nine percent of test drugs had smaller average absolute errors, although some strong responses remain difficult to predict.",
+      "short_seconds": 50
+    },
+    {
+      "number": 7,
+      "id": "conclusions",
+      "section": "main",
+      "title": "Main findings and next steps",
+      "subtitle": "Interpretation and limitations",
+      "bullets": [
+        "D2 has higher mean cell scores, but drugs vary widely.",
+        "Gene score adds predictive information beyond time and dose.",
+        "Next: examine specific cell lines and repeat the train/test split."
+      ],
+      "footnote": "Processed scores, missing concentrations, and unavailable batch information limit interpretation.",
+      "figure_stem": null,
+      "layout": "conclusion_and_next_steps",
+      "visual_hint": "Two findings and one concrete next-step area. Keep the slide brief and give the limitations in smaller supporting text.",
+      "source_refs": [
+        "report.Rmd",
+        "derived/cohort_summary.csv",
+        "derived/prediction_gain.csv",
+        "https://github.com/LISHarvard/moa_challenge"
+      ],
+      "english_spoken_script": "My main finding is that D2 has a higher average cell score than D1 at each time, but individual drugs have a much wider range of responses. The gene summary also adds information beyond time and dose when predicting unseen drugs. The interpretation is limited by the processed features and the lack of concentrations and batch information. Averaging one hundred cell features can hide cell-line differences. My next steps would be to examine specific cell lines and repeat the training and test split to assess how stable the prediction gain is.",
+      "chinese_explanation": "收尾不要把结论夸大成临床疗效。先回答剂量类别差异，再回答基因分数是否帮助预测。未来方向要具体：按细胞系分析，以及多次重新划分并重新拟合模型。本次误差区间还没有覆盖重新训练导致的全部不确定性。",
+      "estimated_seconds": 50,
+      "short_spoken_script": "The dose-category difference is clear in the means, while the distributions show substantial drug-to-drug variation. Gene information improves prediction. Next, I would examine particular cell lines and repeat the train/test split. Concentrations and batch information remain important limitations.",
+      "short_seconds": 30
+    },
+    {
+      "number": 8,
+      "id": "reproduction",
+      "section": "main",
+      "title": "The report is generated from the project files",
+      "subtitle": "Reproducibility",
+      "bullets": [
+        "The download script checks pinned input files.",
+        "Make runs preparation, models, intervals, figures, and the report.",
+        "A clean native rebuild reproduced the six result tables."
+      ],
+      "commands": [
+        "make report.pdf",
+        "make check"
+      ],
+      "footnote": "Docker configuration is included. Container execution still needs verification.",
+      "verification_status": "native_clean_rebuild_passed_container_pending",
+      "figure_stem": null,
+      "layout": "workflow_and_commands",
+      "visual_hint": "Show a short connected workflow and the two commands. Keep the Docker verification limitation readable. No invented GitHub URL.",
+      "source_refs": [
+        "Makefile",
+        "README.md",
+        "scripts/download_data.py",
+        "docs/validation.md",
+        "Dockerfile"
+      ],
+      "english_spoken_script": "The repository includes the data-download script, analysis scripts, figures, report source, Dockerfile, and Makefile. Running make report dot pdf downloads and checks the inputs and builds the analysis and report. Make check verifies key outputs. A clean native build reproduced all six result tables exactly. Docker configuration is included, but I have not yet verified execution inside the container. The README documents the reproduction commands. Thank you.",
+      "chinese_explanation": "讲清楚可复现流程和实际完成的验证范围。可以展示 make report.pdf 和 make check；make report.html 也仍然支持。不必现场重新下载完整数据。当前确认的是干净副本的本地 R 重建；除非后续确实运行 Docker 验证成功，否则保留“容器实测尚未完成”的说明。GitHub 链接等最终上传后再添加。",
+      "estimated_seconds": 40,
+      "short_spoken_script": "The Makefile rebuilds the analysis and report from checked input files. A clean native build reproduced the result tables. The repository includes Docker configuration and reproduction instructions, with container verification still pending. Thank you.",
+      "short_seconds": 25
+    },
+    {
+      "number": 9,
+      "id": "data_backup",
+      "section": "backup",
+      "title": "Dataset structure and sample counts",
+      "subtitle": "Backup slide for data questions",
+      "bullets": [
+        "23,814 signatures: 21,948 treated and 1,866 vehicle controls.",
+        "3,288 treated drugs produce 18,989 drug-condition summaries.",
+        "3,084 complete drugs contribute 18,504 rows to Figures 1–3.",
+        "772 gene features, 100 cell features, and 206 scored MoA labels."
+      ],
+      "footnote": "No missing entries or duplicate signature IDs. Incomplete condition coverage is a separate issue.",
+      "figure_stem": null,
+      "layout": "data_table",
+      "source_refs": [
+        "derived/audit.csv",
+        "derived/data_dictionary.csv",
+        "scripts/06_statistical_summaries.R"
+      ],
+      "english_spoken_script": "One row in the original feature table is a measurement signature, not a patient or a unique drug. The drug-ID file lets me recognize repeated measurements. No entries are missing within the input tables, but some drugs do not appear in every dose and time combination. That is why the complete cohort contains fewer drugs. The MoA-label file describes the dataset, but those labels are not the outcomes predicted in this analysis.",
+      "chinese_explanation": "备用页用于解释样本量为什么变化。23,814 是原始测量记录数，3,288 是处理药物数，18,989 是药物×时间×剂量汇总行数，3,084 是六个条件齐全的药物数。不要把这些数字都叫样本量而不说明单位。",
+      "estimated_seconds": 40,
+      "short_spoken_script": "",
+      "short_seconds": 0
+    },
+    {
+      "number": 10,
+      "id": "methods_backup",
+      "section": "backup",
+      "title": "Model and uncertainty details",
+      "subtitle": "Backup slide for statistical questions",
+      "bullets": [
+        "Baseline: cell score ~ time * dose.",
+        "Extended: cell score ~ time * dose + gene score.",
+        "Time and dose are categorical. Every drug has total weight one.",
+        "2,000 bootstrap samples resample drugs and preserve their conditions."
+      ],
+      "footnote": "One held-out split. Test-error intervals hold fitted models, the split, and control references fixed.",
+      "figure_stem": null,
+      "layout": "methods_and_formulas",
+      "source_refs": [
+        "scripts/04_regression.R",
+        "scripts/06_statistical_summaries.R",
+        "config/analysis.json"
+      ],
+      "english_spoken_script": "The star in the model formula includes the main effects and their interaction. I treat time as categorical, so I do not require a straight time trend. Each condition receives weight one divided by the number of observed conditions for its drug. This gives every drug the same total weight. For the test-error comparison, each bootstrap sample selects the same test drugs for both models. The models stay fixed, so these intervals measure uncertainty from test-drug sampling. This was one held-out split rather than cross-validation.",
+      "chinese_explanation": "备用方法页。time*dose 包括时间主效应、剂量主效应和交互。权重是同一药物每个已观察条件 1/n，让药物总权重为 1。测试 RMSE 的重抽样先保留每药物的全部条件误差，同一抽样索引同时用于两个模型；不能把这个过程叫“重新训练 2,000 次”或“完整交叉验证”。",
+      "estimated_seconds": 50,
+      "short_spoken_script": "",
+      "short_seconds": 0
+    }
+  ],
+  "questions_and_answers": [
+    {
+      "number": 1,
+      "english_question": "What does one observation represent?",
+      "english_answer": "A raw row is a measurement signature. I first average repeated signatures within a drug, time, and dose. Figures one and two compare those drug-condition summaries. Figure three averages all six conditions to give one point per complete drug. The prediction models use drug-condition rows but split and weight them by drug.",
+      "chinese_note": "先区分原始记录、药物条件行、药物三个层次。回答时先说老师指的是哪张图或哪一步。drug_id 是重复测量分组单位，sig_id 是单条测量的 ID。",
+      "source_refs": [
+        "scripts/01_prepare.R",
+        "scripts/04_regression.R",
+        "scripts/06_statistical_summaries.R"
+      ]
+    },
+    {
+      "number": 2,
+      "english_question": "Why are there 3,084 drugs in some figures and 3,288 in the models?",
+      "english_answer": "The first three figures use only drugs measured in all six combinations, so the set of drugs stays the same across conditions. The models can use the conditions available for all 3,288 treated drugs. No missing entries in the CSV does not mean that every drug was measured in every condition.",
+      "chinese_note": "204 种药缺少至少一个条件，因此没有进入完整条件的描述性队列。它们已有的记录仍可用于建模。不能把“缺少条件行”和“单元格为 NA”混为一谈。",
+      "source_refs": [
+        "derived/audit.csv",
+        "derived/cohort_summary.csv",
+        "scripts/06_statistical_summaries.R"
+      ]
+    },
+    {
+      "number": 3,
+      "english_question": "Is D2 a higher dose, and do higher cell scores mean a better treatment?",
+      "english_answer": "The files identify dose categories as D1 and D2 but do not give concentrations. I therefore describe differences between the recorded categories. The cell outcome is an average of processed laboratory features. It does not measure clinical benefit, and the analysis cannot select a treatment for patients.",
+      "chinese_note": "只说类别差异和实验评分。不要自行给 D1、D2 加“低剂量/高剂量”含义，也不要把评分高低直接称为更有效、更安全或更适合治疗。",
+      "source_refs": [
+        "derived/data_dictionary.csv",
+        "report.Rmd"
+      ]
+    },
+    {
+      "number": 4,
+      "english_question": "How are the two scores defined, and why is the gene reference near one?",
+      "english_answer": "I standardize each feature using the mean and standard deviation of matching vehicle controls. The cell score averages 100 standardized cell values. The gene score is the square root of the mean squared standardized values across 772 genes. Controls still vary around zero, so their squared values have a positive average and the RMS noise reference is about one.",
+      "chinese_note": "RMS 的顺序是平方、平均、开根号。每条记录先算分数，然后再平均重复记录。基因分数是变化幅度，不保留上调/下调的方向。细胞分数也不是百分比。",
+      "source_refs": [
+        "scripts/01_prepare.R"
+      ]
+    },
+    {
+      "number": 5,
+      "english_question": "Why summarize the features instead of predicting the MoA labels?",
+      "english_answer": "I chose a small exploratory question about broad cellular responses. Two summaries make dose comparisons and a simple regression easier to interpret. This loses differences between individual genes and cell lines, which is why feature-specific analysis is a next step. I used the MoA labels to describe the dataset, not as prediction outcomes.",
+      "chinese_note": "承认汇总的取舍即可，不要把本项目说成 MoA 竞赛分类模型。206 个标签可以重叠；全零标签也不证明药物没有生物学作用。",
+      "source_refs": [
+        "report.Rmd",
+        "derived/data_dictionary.csv"
+      ]
+    },
+    {
+      "number": 6,
+      "english_question": "Did you remove outliers to make the plots look better?",
+      "english_answer": "No observations were removed from the calculations for the central view. The distribution figure includes an enlarged central range and a full-range panel. All observations contribute to the boxplot statistics, paired means, and regression summaries for the chosen cohort.",
+      "chinese_note": "PPT 使用箱线图，报告额外叠加小提琴密度层。放大坐标轴与删掉数据是两回事。94.1% 的完整队列细胞分数落在 −2 到 1 之间，另一面板让尾部仍然可见。",
+      "source_refs": [
+        "scripts/05_figures.R",
+        "figures/figure1_cell_distributions.png"
+      ]
+    },
+    {
+      "number": 7,
+      "english_question": "Why did you bootstrap drugs rather than rows?",
+      "english_answer": "Measurements from the same drug are related. Sampling entire drugs preserves the pairing of their conditions. For the dose comparison, the same sampled drug contributes both D1 and D2. For model errors, the same sampled test drugs contribute errors for both fitted models.",
+      "chinese_note": "如果把每个条件行独立抽样，会破坏同一药物内的配对关系。所有区间用 2,000 次重抽样，并固定已经估计的 vehicle 标准化参考。",
+      "source_refs": [
+        "scripts/06_statistical_summaries.R"
+      ]
+    },
+    {
+      "number": 8,
+      "english_question": "What does it mean that the difference intervals are above zero?",
+      "english_answer": "The pointwise bootstrap intervals support a positive mean D2-minus-D1 difference in this complete-drug cohort. They describe uncertainty in the average. They do not imply that every drug has a positive difference. The intervals are exploratory and were not adjusted for multiple comparisons.",
+      "chinese_note": "可指出三个时间点平均差约为 0.52、0.37、0.40。不是“95% 的药物都这样”，也不等于所有剂量类别差异都有因果解释。",
+      "source_refs": [
+        "derived/dose_effects.csv",
+        "report.Rmd"
+      ]
+    },
+    {
+      "number": 9,
+      "english_question": "Why are Pearson and Spearman correlations so different?",
+      "english_answer": "Pearson uses the numerical values and measures linear association. Spearman uses ranks and describes the consistency of ordering. The scatterplot has a dense central group and a long large-response tail. The stronger Pearson correlation suggests that large response values matter substantially. This comparison does not identify a causal mechanism.",
+      "chinese_note": "可以说提示尾部影响和关系不均匀，不能说仅凭两个相关系数就证明所有差异都由极端值造成。图 3 是药物间平均反应的关系，不是对同一种药改变基因分数的因果效应。",
+      "source_refs": [
+        "derived/association_correlations.csv",
+        "figures/figure3_gene_cell_association.png"
+      ]
+    },
+    {
+      "number": 10,
+      "english_question": "Why use linear regression, and what does the interaction mean?",
+      "english_answer": "It provides an interpretable baseline for checking whether the gene summary adds information beyond time and dose. The time-by-dose interaction lets the dose-category difference vary across the three times. Time is categorical, so the model does not require a straight time trend. The imperfect predictions suggest that this simple model does not capture every response pattern.",
+      "chinese_note": "不要把使用线性回归的理由说成“数据完全符合所有假设”。本项目侧重比较两个简单模型的留出预测表现，普通 lm 的系数 p 值没有作为推断依据。",
+      "source_refs": [
+        "scripts/04_regression.R",
+        "report.Rmd"
+      ]
+    },
+    {
+      "number": 11,
+      "english_question": "How did you prevent information leakage between training and testing?",
+      "english_answer": "I split by drug ID before fitting the models. All conditions of a drug stay in one set, and the test drugs are not used to fit regression coefficients. I fixed the models in advance and did not tune them using test performance. The vehicle reference uses control observations rather than held-out treated outcomes.",
+      "chinese_note": "80/20 按药物划分，seed 611。2,630 种训练药物、658 种测试药物。该回答没有声称预测能在不做基因测量的情况下进行；gene score 是已经测量到的输入。",
+      "source_refs": [
+        "scripts/01_prepare.R",
+        "scripts/04_regression.R"
+      ]
+    },
+    {
+      "number": 12,
+      "english_question": "Why does every drug receive equal total weight?",
+      "english_answer": "Some drugs have more recorded conditions or repeated measurements. After averaging repeats, I give each condition weight one divided by that drug’s number of observed conditions. The weights sum to one for each drug. This keeps heavily measured drugs from dominating fitting or the error metrics.",
+      "chinese_note": "训练和评价均按药物等总权重。RMSE 等于先求每种测试药物的平均平方误差，再对药物等权平均，最后开根号。不是先算每药物 RMSE 再取平均。",
+      "source_refs": [
+        "scripts/04_regression.R",
+        "scripts/06_statistical_summaries.R"
+      ]
+    },
+    {
+      "number": 13,
+      "english_question": "How should I interpret the 36.5% improvement, R-squared, and 69.3%?",
+      "english_answer": "The 36.5 percent is the relative reduction in drug-weighted test RMSE, from 1.206 to 0.766. Test R-squared rises from 0.019 to 0.604 and compares squared error with variation around the weighted test mean. The 69.3 percent is the fraction of test drugs whose own mean absolute error is lower with gene information. These are different quantities.",
+      "chinese_note": "R² 不是分类准确率，不是“60.4% 的药物预测正确”。36.5% 也不是每一种药都提高这么多。RMSE 的改善量为 0.440，配对 95% 区间为 0.288 到 0.598。",
+      "source_refs": [
+        "derived/model_uncertainty.csv",
+        "derived/prediction_gain.csv"
+      ]
+    },
+    {
+      "number": 14,
+      "english_question": "Did you do cross-validation, and what uncertainty do the intervals include?",
+      "english_answer": "This analysis uses one held-out split, not cross-validation. For the confidence intervals on test-error metrics, I resample test drugs while holding the fitted models and split fixed. That measures test-drug sampling uncertainty. It does not include the variability from drawing new training sets, refitting the models, or re-estimating the vehicle reference. Repeated splits would be a useful next step.",
+      "chinese_note": "这里说的是预测误差指标的置信区间，不是单个药物的预测区间。图 3 的区间又是回归均值线的点态区间。三个“区间”对象要分清。",
+      "source_refs": [
+        "scripts/06_statistical_summaries.R",
+        "report.Rmd"
+      ]
+    },
+    {
+      "number": 15,
+      "english_question": "How can someone reproduce the results, and has Docker been tested?",
+      "english_answer": "The repository includes a pinned data-download script with checksums, separate analysis scripts, a Dockerfile, and a Makefile. Running make report dot pdf builds the PDF report; make report dot html is also supported. A clean native build downloaded the data and reproduced the six result tables. Docker configuration is provided, but container execution still needs to be verified. The README records the exact build commands and the validation scope.",
+      "chinese_note": "只讲实际完成的检查。当前不能说 Docker 已跑通，也不能说 GitHub 已上传。GitHub 按用户要求留到最后处理。正式演示前，如果确实完成 Docker 验证，再把这一回答和第 8 页同步更新。",
+      "source_refs": [
+        "README.md",
+        "Makefile",
+        "Dockerfile",
+        "docs/validation.md"
+      ]
+    }
+  ]
+}

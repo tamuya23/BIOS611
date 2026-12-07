@@ -1,0 +1,17 @@
+{
+  "pptx_sha256": "fef95390eef53f6da78736497cd249c396d50b2320770f1c61f69ff00e4a36d6",
+  "slides": 10,
+  "main_slides": 8,
+  "backup_slides": 2,
+  "native_charts": 7,
+  "native_tables": 1,
+  "embedded_chart_workbooks": 7,
+  "association_points": 3084,
+  "prediction_points": 3779,
+  "package_layout_workbook_checks": "PASS",
+  "application_render_check": "All 10 slides opened/exported through LibreOffice and individually visually inspected",
+  "microsoft_powerpoint_execution": "Not available; not claimed",
+  "report_pdf_pages": 6,
+  "rehearsal_guide_pdf_pages": 14,
+  "presentation_coordinate_precision": "15 significant digits for embedded Excel chart data; R analysis unchanged"
+}

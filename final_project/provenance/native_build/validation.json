@@ -1,0 +1,100 @@
+{
+  "commit": "d67afecd5bf84228c59054708a06f33e34f14718",
+  "source_repository": "/workspace/scratch/a43c2b81b10b/moa-final-project",
+  "isolated_clone": "/workspace/scratch/a43c2b81b10b/tooling/fresh-native-20261130T051923Z/project",
+  "created_utc": "2026-11-30T05:19:23.850064+00:00",
+  "absent_before_build": {
+    "source_data/train_features.csv": true,
+    "source_data/train_drug.csv": true,
+    "source_data/train_targets_scored.csv": true,
+    "derived": true,
+    "figures": true,
+    "report.html": true,
+    "report.pdf": true
+  },
+  "execution_scope": "Native conda environment only; no Docker execution",
+  "runtime_prefix": "/workspace/scratch/a43c2b81b10b/tooling/r-env",
+  "status": "PASS_NATIVE_CLEAN_CLONE",
+  "build": {
+    "command": "make -j2 check",
+    "exit_code": 0,
+    "log": "/workspace/scratch/a43c2b81b10b/tooling/fresh-native-20261130T051923Z/build.log"
+  },
+  "incremental_check": {
+    "command": "make -q report.html report.pdf",
+    "exit_code": 0,
+    "log": "/workspace/scratch/a43c2b81b10b/tooling/fresh-native-20261130T051923Z/incremental-check.log"
+  },
+  "table_comparisons": [
+    {
+      "file": "derived/audit.csv",
+      "byte_identical": true,
+      "main_sha256": "c11565933616ceeb44ca131743764a19cfaf91f997c1e77b73376d6170d40deb",
+      "clone_sha256": "c11565933616ceeb44ca131743764a19cfaf91f997c1e77b73376d6170d40deb",
+      "bytes": 576
+    },
+    {
+      "file": "derived/design_counts.csv",
+      "byte_identical": true,
+      "main_sha256": "73c580712b135f446639b746237f282e05edb134f94759fe12ed5a96a6e76ad8",
+      "clone_sha256": "73c580712b135f446639b746237f282e05edb134f94759fe12ed5a96a6e76ad8",
+      "bytes": 330
+    },
+    {
+      "file": "derived/data_dictionary.csv",
+      "byte_identical": true,
+      "main_sha256": "8c3fe8a05da5c90c920adecc40858af0b18cbc3a9901790e285bdb33f62d6feb",
+      "clone_sha256": "8c3fe8a05da5c90c920adecc40858af0b18cbc3a9901790e285bdb33f62d6feb",
+      "bytes": 681
+    },
+    {
+      "file": "derived/model_metrics.csv",
+      "byte_identical": true,
+      "main_sha256": "eede1be77780a6cf42727fbd649981c53de8660651bc586b605f897574ad1940",
+      "clone_sha256": "eede1be77780a6cf42727fbd649981c53de8660651bc586b605f897574ad1940",
+      "bytes": 283
+    },
+    {
+      "file": "derived/cohort_summary.csv",
+      "byte_identical": true,
+      "main_sha256": "36a1b84c5a7d0309f49d3f1421f7299c361a9f6d4c2a4307c28ae266913cd9dd",
+      "clone_sha256": "36a1b84c5a7d0309f49d3f1421f7299c361a9f6d4c2a4307c28ae266913cd9dd",
+      "bytes": 852
+    },
+    {
+      "file": "derived/dose_effects.csv",
+      "byte_identical": true,
+      "main_sha256": "cf9d1d6cf4cddf853bbefb845b6b6dbfbafc09b6d03c97f39bccba2fee91d875",
+      "clone_sha256": "cf9d1d6cf4cddf853bbefb845b6b6dbfbafc09b6d03c97f39bccba2fee91d875",
+      "bytes": 393
+    },
+    {
+      "file": "derived/association_correlations.csv",
+      "byte_identical": true,
+      "main_sha256": "11cea803a40aeadeb27b639a758f7e8df03365ea83b75c10a15b5968743b442b",
+      "clone_sha256": "11cea803a40aeadeb27b639a758f7e8df03365ea83b75c10a15b5968743b442b",
+      "bytes": 190
+    },
+    {
+      "file": "derived/model_uncertainty.csv",
+      "byte_identical": true,
+      "main_sha256": "e465e9d63ae5ef0f3670d24768755237b806cf7fc5d3343c3981bdbdd73e828d",
+      "clone_sha256": "e465e9d63ae5ef0f3670d24768755237b806cf7fc5d3343c3981bdbdd73e828d",
+      "bytes": 371
+    },
+    {
+      "file": "derived/prediction_gain.csv",
+      "byte_identical": true,
+      "main_sha256": "ad1f08153822b3ba1d53f6915888c57b9781a5a02bb53996ea6627583ed4594d",
+      "clone_sha256": "ad1f08153822b3ba1d53f6915888c57b9781a5a02bb53996ea6627583ed4594d",
+      "bytes": 288
+    }
+  ],
+  "tracked_source_status_after": "",
+  "pdf": {
+    "pages": 6,
+    "bytes": 1040622,
+    "validation": "make check parsed the PDF and verified six A4 pages and four distinct embedded figures"
+  },
+  "completed_utc": "2026-11-30T05:20:47.565940+00:00"
+}

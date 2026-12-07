@@ -1,0 +1,229 @@
+---
+title: "Dose, Duration, and Cellular Response"
+subtitle: "A statistical analysis of the Kaggle MoA dataset"
+author: "Muyao Tang | BIOS 611 Final Project"
+output:
+  html_document:
+    self_contained: true
+    theme: null
+    highlight: null
+    mathjax: null
+    css: assets/report.css
+    toc: false
+    keep_md: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                     out.width = "100%", fig.align = "center")
+audit <- read.csv("derived/audit.csv")
+A <- setNames(audit$value, audit$metric)
+dictionary <- read.csv("derived/data_dictionary.csv")
+s <- readRDS("derived/statistical_summaries.rds")
+regression <- readRDS("derived/regression.rds")
+metrics <- s$validation$metrics
+num <- function(x, d = 2) formatC(x, digits = d, format = "f")
+integer_text <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+cs72 <- subset(s$cohort_summary, cp_time == 72 & cp_dose == "D1")
+effects <- s$dose_effects
+corr <- s$association$correlations
+pearson <- subset(corr, method == "Pearson r")
+spearman <- subset(corr, method == "Spearman rho")
+gain <- subset(s$validation$improvement, statistic == "rmse_reduction")
+relative_gain <- subset(s$validation$improvement, statistic == "relative_rmse_reduction_pct")
+more_accurate <- subset(s$validation$improvement, statistic == "fraction_drugs_lower_mae")
+```
+
+# Data and approach
+
+I used the Kaggle Mechanisms of Action dataset [1] to ask two questions:
+how do cell-response measurements differ between dose and time groups, and
+does gene expression help predict those measurements? I expected longer
+treatment to give lower cell scores, but also expected drugs to differ.
+
+The training files contain `r integer_text(A['training_rows'])` records:
+`r integer_text(A['treated_rows'])` drug treatments and
+`r integer_text(A['vehicle_rows'])` vehicle controls. They cover
+`r integer_text(A['treated_drugs'])` treated drugs. The main variables are:
+
+```{r dictionary}
+knitr::kable(dictionary, col.names = c("Variable", "Type", "Description"), row.names = FALSE)
+```
+
+There were no missing entries or duplicate signature IDs. Repeated measurements
+were uneven: the median was `r integer_text(A['median_signatures_per_drug'])`
+per drug, but the maximum was `r integer_text(A['max_signatures_per_drug'])`.
+I averaged repeated measurements within each drug/dose/time condition.
+Some processed feature values are exactly -10 or 10; I retained them rather
+than assuming they were errors. I also retained treated records with no
+positive MoA label, since that does not establish no drug effect.
+
+I standardized each feature against vehicle controls from the same dose/time
+group: **(value - control mean) / control SD**. The **cell score** is the mean
+of 100 standardized cell features. Zero is the control average; lower scores
+mean lower processed cell-feature values, not a survival percentage. The
+**gene score** is the root mean square of 772 standardized gene features.
+It measures the size of expression departures in either direction, with a
+control noise reference of about one. These scores were calculated per record
+before averaging within drug/condition. D1 and D2 are the recorded dose
+categories; the files do not give their concentrations.
+
+Figures 1-3 use the same `r integer_text(length(s$complete_drugs))` drugs with
+all six dose/time combinations. This excludes
+`r integer_text(s$metadata$excluded_incomplete_drugs)` incompletely measured
+drugs from the descriptive comparisons. Figure 4 uses all available drug
+conditions in a separate training/test analysis. Confidence intervals use
+2,000 bootstrap resamples of drugs, keeping their repeated measurements
+together. They are pointwise 95% intervals with the estimated control
+references held fixed, without adjustment for multiple comparisons.
+
+<div class="new-section"></div>
+
+# Results
+
+## 1. Cell-score distributions
+
+I first looked at the spread of responses within each condition. The same
+drugs appear in all six groups, so a change in the distribution cannot be
+explained by switching to a different set of drugs.
+
+```{r figure1, fig.cap="Figure 1. Violin and box plots for the same 3,084 drugs in every group. Wider violins indicate more observations at that score; the box spans the middle 50%, with a line at the median. Panel A enlarges scores from -2 to 1. Panel B shows the complete range, including outliers. All values contribute to both panels' calculations."}
+knitr::include_graphics("figures/figure1_cell_distributions.png")
+```
+
+D1 generally had lower cell scores than D2. The large negative tail was also
+more pronounced in D1, especially at 72 hours. At that condition the mean was
+`r num(cs72$mean_cell)`, while the median was `r num(cs72$median_cell)`.
+A small number of large negative responses pulled the mean away from the
+middle of the distribution.
+
+This was why I included both views. The full range shows the strong responses,
+but compresses most of the boxes. The enlarged view makes the usual range
+of responses easier to compare. Neither view removes extreme values from
+the analysis.
+
+<div class="new-section"></div>
+
+## 2. Differences between dose categories
+
+For each drug and time, I subtracted its D1 score from its D2 score. This
+paired comparison accounts for the fact that some drugs have stronger
+responses than others. I resampled the complete drugs to estimate uncertainty
+in both the group means and these differences.
+
+```{r figure2, fig.cap="Figure 2. Panel A shows mean cell scores over time for D1 and D2. Panel B shows the mean within-drug difference, D2 minus D1, at each time. Bars are 95% paired-drug bootstrap confidence intervals for the means. They describe uncertainty in the mean, not the range containing 95% of individual drug responses."}
+knitr::include_graphics("figures/figure2_paired_effects.png")
+```
+
+The mean D2-minus-D1 differences were `r num(effects$mean_difference[1])`,
+`r num(effects$mean_difference[2])`, and `r num(effects$mean_difference[3])`
+at 24, 48, and 72 hours. All three intervals were above zero. At 24 hours,
+for example, the interval was `r num(effects$lower[1])` to
+`r num(effects$upper[1])`. This supports a difference in the average processed
+cell score between the recorded dose categories.
+
+The averages did not fall continuously as treatment lasted longer: scores
+were lower at 48 hours than at 24 hours, then changed less between 48 and
+72 hours. The broad distributions in Figure 1 also show why an average time
+trend should not be read as the response of every drug. Without numerical
+concentrations, these comparisons do not establish a concentration-response
+curve.
+
+<div class="new-section"></div>
+
+## 3. Gene expression and cell score
+
+To examine the relationship between the two summaries, I averaged each drug's
+scores across the same six conditions. Each point below is one drug. This
+avoids treating its repeated conditions as independent observations and avoids
+choosing a single condition with an especially strong association.
+
+```{r figure3, fig.cap="Figure 3. Average gene-expression departure versus average cell score for 3,084 drugs. The solid line is an ordinary linear regression; the band is a pointwise 95% drug-bootstrap confidence interval for its fitted mean. It is not a prediction interval for individual drugs. Pearson and Spearman correlations use the same drug averages."}
+knitr::include_graphics("figures/figure3_gene_cell_association.png")
+```
+
+Drugs with larger average gene-expression departures tended to have lower
+average cell scores. Pearson's correlation was `r num(pearson$estimate)`
+(95% CI `r num(pearson$lower)` to `r num(pearson$upper)`), while Spearman's
+rank correlation was `r num(spearman$estimate)`
+(95% CI `r num(spearman$lower)` to `r num(spearman$upper)`).
+
+The difference matters: the long, large-response tail gives the linear
+relationship considerable influence, while the rank relationship across
+all drugs is weaker. The narrow band estimates a mean line; individual drugs
+are much more variable. This is a between-drug association in measured
+responses, not evidence that changing gene expression causes a particular
+change in cell score.
+
+<div class="new-section"></div>
+
+## 4. Prediction on unseen drugs
+
+I fit two linear models [3]: **cell score ~ time * dose**, and the same model
+with **gene score** added. Time and dose were categorical. An 80/20 split by
+drug ID (seed 611) gave `r integer_text(metrics$train_drugs[1])` training drugs
+and `r integer_text(metrics$test_drugs[1])` test drugs. Each drug's measurements
+stayed together, and each drug received equal total weight during fitting
+and evaluation.
+
+```{r figure4, fig.cap="Figure 4. Panel A compares observed and predicted cell scores from the model including gene response, on drugs absent from training. The dashed line is perfect prediction. Panel B compares root mean squared error (RMSE); lower is better. Confidence intervals resample the same test drugs for both models, with the fitted models and split held fixed."}
+knitr::include_graphics("figures/figure4_model_validation.png")
+```
+
+```{r model-table}
+model_table <- data.frame(
+  Model = c("Dose + time", "Dose + time + gene score"),
+  `Test RMSE (95% CI)` = sprintf("%.3f (%.3f, %.3f)", metrics$RMSE, metrics$lower, metrics$upper),
+  `Test MAE` = num(metrics$MAE, 3),
+  `Test R²` = num(metrics$R_squared, 3), check.names = FALSE)
+knitr::kable(model_table, row.names = FALSE)
+```
+
+Adding gene score reduced test RMSE by `r num(gain$estimate)` score units
+(95% CI `r num(gain$lower)` to `r num(gain$upper)`), or
+`r num(relative_gain$estimate, 1)`%. It also lowered mean absolute error for
+`r num(100 * more_accurate$estimate, 1)`% of test drugs. Some of the strongest
+responses were still poorly predicted. These results require measured gene
+expression; they do not forecast a drug's response before any experiment.
+
+<div class="new-section"></div>
+
+# What I learned
+
+The clearest dose result was a higher average cell score in D2 than in D1 at
+each time. Treatment duration gave a less simple pattern, and the negative
+tails showed how different a mean response could be from a typical one.
+The gene summary was useful for prediction: its benefit remained when entire
+drugs were kept out of model fitting.
+
+The comparisons are limited by the processed features and unavailable batch
+information and concentrations. Figures 1-3 also apply to drugs observed in
+all six conditions. Averaging genes and cell features hides differences
+between individual genes and cell lines. I would next use the organizers'
+feature mappings [2] to examine particular cell lines, and repeat the split
+to see how stable the prediction gain is. The reported error intervals
+resample the test drugs; they do not include uncertainty from fitting new
+training sets.
+
+# Running the analysis
+
+Run `make report.pdf` from the project root. It downloads the input files,
+prepares the data, fits the models, computes the bootstrap summaries, and
+renders the four figures and both HTML and PDF reports. The Dockerfile and commands are in
+`README.md`. The inputs come from a fixed version of a public mirror [4],
+with checksums in `provenance/data_manifest.json`. The original data remain
+subject to the Kaggle competition rules [5]. The earlier PCA script is
+available through `make pca`, but is not needed for this report.
+
+## References
+
+<div class="references">
+
+1. Kaggle / Laboratory for Innovation Science at Harvard.
+   [Mechanisms of Action (MoA) Prediction: data description](https://www.kaggle.com/competitions/lish-moa/data).
+2. LISHarvard. [Gene and cell feature mappings](https://github.com/LISHarvard/moa_challenge).
+3. Toups, V. [Regression and classification](https://gitlab.com/vincent-toups/outer-planets/-/tree/main/13-regression-and-classification).
+4. P. R. Mier. [Mirror of the original Kaggle files](https://github.com/pablormier/kaggle-lish-moa-annotated/tree/dd5df1650c25c88617759cf07506372f7f9a0a64/dataset/kaggle).
+5. Kaggle. [MoA competition rules](https://www.kaggle.com/competitions/lish-moa/rules).
+
+</div>

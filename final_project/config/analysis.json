@@ -1,0 +1,11 @@
+{
+  "seed": 611,
+  "bootstrap_repetitions": 2000,
+  "train_drug_fraction": 0.8,
+  "pca_plot_max_points": 12000,
+  "expected_rows": 23814,
+  "expected_gene_features": 772,
+  "expected_cell_features": 100,
+  "expected_moa_labels": 206
+}
+
