@@ -1,0 +1,55 @@
+python3 scripts/download_data.py
+Retrieving train_drug.csv from the pinned research mirror
+Saved and verified source_data/train_drug.csv
+Retrieving train_targets_scored.csv from the pinned research mirror
+Saved and verified source_data/train_targets_scored.csv
+Retrieving train_features.csv from the pinned research mirror
+Saved and verified source_data/train_features.csv
+mkdir -p derived
+Rscript --vanilla scripts/01_prepare.R
+Prepared 18989 drug-condition rows from 23814 signatures.
+Rscript --vanilla scripts/04_regression.R
+                       model      RMSE       MAE  R_squared train_drugs
+1         Dose and time only 1.2057068 0.6571615 0.01923647        2630
+2 Dose, time + gene response 0.7658979 0.4826983 0.60424846        2630
+  test_drugs train_conditions test_conditions
+1        658            15210            3779
+2        658            15210            3779
+Rscript --vanilla scripts/06_statistical_summaries.R
+Statistical summaries: 3084 complete drugs; 2000 bootstrap resamples; 658 held-out drugs for prediction uncertainty.
+  cp_time n_drugs mean_difference median_difference proportion_positive
+1      24    3084       0.5183564         0.4337835           0.7522698
+2      48    3084       0.3657296         0.2530117           0.6540208
+3      72    3084       0.3975842         0.1718843           0.6108949
+      lower     upper
+1 0.4850883 0.5544959
+2 0.3303606 0.4087098
+3 0.3546284 0.4455919
+        method   estimate      lower      upper n_drugs
+1    Pearson r -0.8813342 -0.9068435 -0.8499160    3084
+2 Spearman rho -0.4735283 -0.5057699 -0.4405939    3084
+                       model      RMSE       MAE  R_squared train_drugs
+1         Dose and time only 1.2057068 0.6571615 0.01923647        2630
+2 Dose, time + gene response 0.7658979 0.4826983 0.60424846        2630
+  test_drugs train_conditions test_conditions     lower     upper
+1        658            15210            3779 1.0270068 1.4008422
+2        658            15210            3779 0.6836197 0.8500301
+                    statistic   estimate      lower      upper n_drugs
+1              rmse_reduction  0.4398089  0.2876018  0.5981630     658
+2 relative_rmse_reduction_pct 36.4772704 27.0650046 43.9544614     658
+3    fraction_drugs_lower_mae  0.6930091  0.6580547  0.7294833     658
+mkdir -p figures
+Rscript --vanilla scripts/05_figures.R
+Saved four statistical figures as 300-dpi PNGs and vector PDFs.
+Rscript --vanilla scripts/render_report.R
+Built report.tex
+python3 scripts/render_pdf.py
+Built report.pdf: 7 A4 pages, 4 vector figures, LaTeX maths
+python3 scripts/download_data.py --verify
+Verified source_data/train_drug.csv
+Verified source_data/train_targets_scored.csv
+Verified source_data/train_features.csv
+Rscript --vanilla scripts/check_outputs.R
+Checks passed: complete drug cohort, paired effects, drug-heldout metrics, and four LaTeX statistical figures.
+python3 scripts/render_pdf.py --check
+Verified report.pdf: 7 A4 pages, 4 vector figures, LaTeX maths

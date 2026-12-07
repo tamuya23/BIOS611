@@ -1,125 +1,110 @@
-# Validation record
+# Submission validation record
 
-## Presentation and rehearsal materials
+## Analysis and figures
 
-- The final ten-slide deck has eight main slides and two backups, with seven
-  native chart objects, one native table, and seven embedded chart-data workbooks.
-- Checked chart caches against their workbook ranges and verified the original
-  3,084 association points and 3,779 held-out prediction points were retained.
-- Opened/exported the actual PPTX through LibreOffice and visually inspected
-  all ten resulting PDF pages. Corrected missing-series and transparency
-  interoperability issues before packaging; all boxes, intervals, points and
-  reference lines are present in the final export.
-- Inspected all fourteen pages of the bilingual rehearsal guide and updated
-  the four figure thumbnails to match the final presentation charts.
-- The supplied deck is an editable snapshot of the R results. The report
-  pipeline remains independent of the presentation-authoring tools.
-- Microsoft PowerPoint was not available for a native application test.
-  Presentation counts and its file hash are recorded in
-  `provenance/presentation_validation.json`.
+The three source CSVs were downloaded from the pinned public mirror and
+passed their archive and CSV SHA-256 checks. The native R pipeline regenerated
+the data preparation, regression and 2,000-resample drug-level bootstrap
+analysis. All nine numerical CSV outputs were byte-identical to the earlier
+analysis; the formatting changes did not change the scientific results.
 
-## Statistical-figure revision
+The four monochrome figures preserve the 3,084 complete drugs in the
+descriptive comparisons and all 3,779 held-out drug-condition observations
+in the prediction plot. Both distribution panels use the same 18,504 rows.
+Plotted mean, paired-difference, fitted-mean and RMSE interval endpoints were
+checked against their saved summaries. Training and test drug identifiers
+are disjoint, and the prediction metrics give each test drug equal total
+weight.
 
-- The three original input tables passed their pinned archive/CSV SHA-256
-  checks. Score preparation and the original drug-level training/test split
-  were retained.
-- Executed the complete-drug statistical analysis: 3,084 drugs, all six
-  dose/time conditions, and 2,000 bootstrap resamples at the drug level.
-- Checked that paired contrasts match direct D2-minus-D1 differences and
-  that test RMSE equals the square root of mean per-drug squared error.
-- Confirmed disjoint training/test drug IDs, valid interval ordering, and
-  exactly four embedded figures in the self-contained HTML report.
-- Inspected all four 300-dpi PNGs, their vector PDF versions, and the six-page
-  report PDF. The PDF is a print export of the same HTML report.
-- Created an isolated fresh Git clone with no raw CSVs, derived files, or
-  figures. The build downloaded and verified all three inputs and regenerated
-  preparation, regression, bootstrap summaries, and the four figures.
-- That fresh build revealed a reference to an old figure filename in the
-  rendering precondition. The precondition now explicitly checks all four
-  current figures and their statistical summaries. After the correction,
-  `make -j2 check` passed at commit `a5d2b89` without any old figure or PCA
-  artifact present.
-- Compared `cohort_summary.csv`, `dose_effects.csv`,
-  `association_correlations.csv`, `model_uncertainty.csv`,
-  `prediction_gain.csv`, and `model_metrics.csv` between the fresh clone and
-  working project. All six were byte-identical.
-- A subsequent `make report.html` correctly reported the target up to date.
+All four PNGs and rasterized PDF figures have equal red, green and blue
+channels. The vector figures were also inspected visually. Dose categories
+use grayscale, solid/dashed lines, and filled/open symbols. Mathematical
+labels have proper subscripts rather than literal underscore characters.
 
-The earlier project version was also tested by deleting a generated figure;
-Make scheduled only the affected plotting and report steps. The revised
-figures retain the same grouped-output rule.
+## LaTeX report
 
-## PDF build integration
+The report is generated as `report.Rmd` → `report.tex` → `report.pdf`.
+XeLaTeX typesets the equations, mathematical subscripts and two booktabs
+tables, and includes the four vector PDF figures. The final document has
+seven portrait A4 pages with black text on white pages.
 
-- Added WeasyPrint 70.0, pypdf 7.2.0, and DejaVu 2.37 to the declared
-  environment. The frozen installation plans replaced no existing packages;
-  all 165 pre-existing packages, including R and its packages, retained their
-  versions and builds.
-- `make report.pdf` now renders the HTML source, then creates the PDF with
-  `scripts/render_pdf.py`. It uses the existing A4 margins and section breaks
-  plus explicit packaged fonts and page numbers.
-- The PDF validator parses every page and image stream, checks portrait A4
-  dimensions, confirms the report title and four figure captions, and checks
-  that four distinct figure images are embedded. The validator runs both
-  during rendering and as part of `make check`.
-- Native execution and visual inspection of the first page, a figure page,
-  and the last page confirmed the six-page layout, readable charts and text,
-  and correctly placed page numbers.
+Every page was inspected for legibility, clipped text, overlapping elements,
+formula formatting and table layout. Each results subsection keeps its
+figure with the explanatory text. The PDF validator checks the page
+structure, required sections, four figure captions, vector-figure references
+and genuine LaTeX mathematics. `make -j2 check` completed successfully in the
+native environment.
 
-These checks validate native PDF generation. The separate Docker check below
-has not been completed, and this section does not claim a container build.
+## Fresh-clone native build
 
-## Final clean-clone native build
+On 2026-12-07, source commit
+`58336ee81dfec78bb9e877b94ad81a6eafc92e94` was checked out in a new
+isolated Git clone. The three raw CSVs, derived data, figures, LaTeX source
+and PDF were all absent before the build. The clone downloaded and verified
+the inputs, then `make -j2 check` exited 0. The generated PDF has seven A4
+pages, four vector figures and correctly typeset mathematics.
 
-On 2026-11-30, commit `d67afecd5bf84228c59054708a06f33e34f14718`
-was checked out in a new isolated local Git clone. Before building, all three
-source CSVs, `derived/`, `figures/`, `report.html`, and `report.pdf` were
-confirmed absent. No generated files were copied into this clone.
+`make -q report.pdf` then exited 0. All nine numerical CSV tables were
+byte-identical to the working analysis, and both initial and final Git
+status were clean. Every rendered PDF page and its extracted text also
+matched the visually reviewed report. The delivered PDF and figures were
+copied from this fresh build.
 
-Using the declared native environment, `make -j2 check` exited successfully.
-The build downloaded and checksum-verified all three inputs, regenerated the
-preparation, regression, bootstrap summaries and four figures, and produced
-both HTML and PDF reports. PDF validation confirmed six portrait A4 pages and
-four distinct embedded figures. A subsequent
-`make -q report.html report.pdf` exited 0, confirming both reports were up to
-date. The isolated clone's Git working tree remained clean.
+`provenance/native_build/verification.json` records the commit, initial
+absence checks, exit codes, table SHA-256 hashes and final status. The same
+directory contains the build logs, runtime versions and page-appearance
+checks. A later documentation-only commit records this completed validation;
+it does not change the tested build or analysis code.
 
-The following nine CSV files in `derived/` were byte-identical between the
-fresh clone and the working project, with SHA-256 hashes recorded for both:
+## Docker validation in the course-repository layout
 
-- `audit.csv`
-- `design_counts.csv`
-- `data_dictionary.csv`
-- `model_metrics.csv`
-- `cohort_summary.csv`
-- `dose_effects.csv`
-- `association_correlations.csv`
-- `model_uncertainty.csv`
-- `prediction_gain.csv`
+On 2026-12-07, Docker Engine 29.7.2 built the final-submission Dockerfile for
+`linux/amd64` and passed `scripts/verify_docker.sh` end to end. This check used
+an isolated preflight Git repository with the project in `final_project/` and
+an unrelated untracked file outside it. The verifier accepted that unrelated
+file, cloned the committed project, and cleaned only the clone's submitted
+PDF, LaTeX source and figures before building.
 
-The clean-build record includes the exact commit, initial absence checks,
-command exit codes, build log, incremental-check log, and all nine file
-comparisons. This was a native rebuild; Docker was not used.
+The image build, first `make -j2 check`, incremental `make -q report.pdf`,
+`make clean`, second `make -j2 check`, and all nine byte-for-byte table
+comparisons exited 0. Both builds verified all three source-data checksums.
+The regenerated report has seven A4 pages and four vector figures, and its
+`report.tex` is byte-identical to the submitted LaTeX source. The regenerated
+figure pages were also visually checked for English labels, monochrome
+appearance, correctly typeset mathematics, and unclipped layout.
 
-## Execution scope
+`provenance/docker_build/verification.json` records the preflight commit,
+image ID, exit codes, table hashes and hashes of every tested build source.
+The adjacent logs record both builds and the table comparison. This is a
+local preflight commit, not a commit in the BIOS611 course history. Build
+sources remain unchanged; later documentation and provenance additions do
+not alter the tested pipeline.
 
-**Docker was not executed:** the validation workspace has no Docker or Podman
-engine. Native execution used the R/package specification declared in
-`config/environment.yml`. The Dockerfile uses the official micromamba
-entrypoint and installs that specification; successful native execution is
-not being represented as a tested container image.
+Six table hashes also match the archived native build exactly. The three
+regression-related tables differ across environments only in floating-point
+last digits; comparison with the earlier container results is within
+`1e-12`. This does not change the generated LaTeX source or reported values.
+All nine tables are byte-identical between the two new container builds.
+The submitted PDF and figure files are retained from the original final ZIP.
 
-To verify the committed source in an isolated clone on a machine with Docker:
+## English-only submission check
 
-```bash
-bash scripts/verify_docker.sh
-```
+All project filenames and UTF-8 text files were scanned for Chinese Han
+characters. Text and metadata from the report and four figure PDFs were
+checked, as were text metadata and visible labels in the four PNG figures.
+No Chinese text or Chinese helper materials were found. The seven report
+pages and all four standalone figures were visually reviewed.
 
-The verifier regenerates both HTML and PDF reports, performs the scientific
-and PDF checks, cleans the isolated clone, rebuilds, and compares nine numeric
-tables byte for byte. See `docs/reproducibility.md` for platform requirements
-and log locations.
+## Provenance and execution scope
 
-The delivery includes a real local Git repository with commit history and a
-portable Git bundle. It has not been pushed to a GitHub or GitLab account,
-and no remote repository URL is claimed.
+The preceding native-build record is historical evidence from the original
+submission package. Its commit belongs to that package's original Git
+history; the nested `.git` was deliberately excluded when integrating into
+BIOS611. `provenance/submission_package.json` records the exact ZIP and report
+hashes. The project is submitted in the existing course repository at
+<https://github.com/tamuya23/BIOS611/tree/main/final_project>.
+
+Docker is the tested reproduction route. Native execution requires GNU Make
+4.3 or later, the declared R/Python/Pandoc dependencies and XeLaTeX. The first
+image build and data download require internet access. The tested platform
+is `linux/amd64`; a native `linux/arm64` image has not been verified.

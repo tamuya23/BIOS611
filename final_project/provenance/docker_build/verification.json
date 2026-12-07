@@ -1,0 +1,121 @@
+{
+  "result": "PASS",
+  "date": "2026-12-07",
+  "platform": "linux/amd64",
+  "docker_engine": "29.7.2",
+  "verification_commit": "ca728f36bbe6b5793ecc199b7b588a378f4390e7",
+  "verification_repository": "Temporary preflight repository with the course final_project/ layout and an unrelated untracked file",
+  "image_id": "sha256:0cfa1a2062ab0eb023505539c493bc61eac12786ddb2818403775fb8a640c47d",
+  "checks": {
+    "image_build": 0,
+    "initial_clean_of_committed_deliverables": 0,
+    "first_make_j2_check": 0,
+    "incremental_make_q_report_pdf": 0,
+    "make_clean": 0,
+    "second_make_j2_check": 0,
+    "nine_table_comparison": 0
+  },
+  "build_source_sha256": {
+    ".dockerignore": "dbbbff2804c64695032c2c855522dddff502bbb94de3fd4feaca389923510ffb",
+    ".gitignore": "380d1aeb06dd8df550fc4a88c98331a65a4704400eafc16a03d51fa644939bd0",
+    "Dockerfile": "3857d86592df77fdcaf72b7be1dc20855753fd471aa94d5014461e9c3ec2c0f0",
+    "Makefile": "3bcfac356d1289263c738600a8d995c3cb24098ddc94ec18745b503a7722aeb6",
+    "assets/latex-header.tex": "4aae6ed126908708cabd1f20ed400da5b42c0df05f2f014eedda686ef72d6127",
+    "config/analysis.json": "5288ab4fc86f0f0b69b94acd44ff06c7391a01e2a421155b60a3c9bdcb8d58ff",
+    "config/environment.yml": "07185ac110c57c028071d992c23438868bf3d44c4ff8c941f0afa4d6c7efc822",
+    "config/latex.json": "039733063a880f91ebc5f704cd99b0f7011cecec094f3b17a53cec61709e8654",
+    "report.Rmd": "34e4348a69e301c8dfe06db54701f2772233a0b8126a71804c26adb07ee0b80c",
+    "scripts/01_prepare.R": "62aaa6a87b13cbc380a0253a94e7b5986ca770a4d4f3036617132711dd49d4e0",
+    "scripts/04_regression.R": "66566c3a8cddb68fd16c0dd470e7416d637900d91d2622f05055bb1a9c8c24c2",
+    "scripts/05_figures.R": "84ba539d7df5d62587e89ec5a4838c20509b865988e4d60a88da8f0b8476d237",
+    "scripts/06_statistical_summaries.R": "0bcb4a4cdff8ea92a47bb58e1e92dac25366c815b5a8bdb6dbe59166dbe4eca6",
+    "scripts/check_outputs.R": "2b0bb403b1e071bd4f5772837a9855a571d4ded507bbace0170570e5a56a0ae9",
+    "scripts/common.R": "eb4e29dda8882d9b7b478440becc4ddae0e436e4798714b5305d7fb137d20760",
+    "scripts/download_data.py": "5a007f4ff6c8f8b0079db607904ebd31cc2bf585aecb5a00ea53a79f894225ef",
+    "scripts/render_pdf.py": "ed38d220629dc29e0de770ca50b59aa22166484cee829e904b8006bb8117bb04",
+    "scripts/render_report.R": "f7f0662bdcb16ba7ddbd1457cd1175cb78da26ca8892a06f78290159fecd573e",
+    "scripts/verify_docker.sh": "acaf6a8769e2a1c687ee1e679c9288f1501f12483c497fe6c18e5790570cbc41"
+  },
+  "numeric_tables": {
+    "audit.csv": {
+      "sha256": "c11565933616ceeb44ca131743764a19cfaf91f997c1e77b73376d6170d40deb",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": true,
+      "prior_container_numeric_cells_differing": 0,
+      "maximum_absolute_difference_from_prior_container": 0.0
+    },
+    "design_counts.csv": {
+      "sha256": "73c580712b135f446639b746237f282e05edb134f94759fe12ed5a96a6e76ad8",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": true,
+      "prior_container_numeric_cells_differing": 0,
+      "maximum_absolute_difference_from_prior_container": 0.0
+    },
+    "data_dictionary.csv": {
+      "sha256": "8c3fe8a05da5c90c920adecc40858af0b18cbc3a9901790e285bdb33f62d6feb",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": true,
+      "prior_container_numeric_cells_differing": 0,
+      "maximum_absolute_difference_from_prior_container": 0.0
+    },
+    "model_metrics.csv": {
+      "sha256": "eaccd8b9917888a665941063a1f0c7a002d947f1f389359998bb95a0a3c643f5",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": false,
+      "prior_container_numeric_cells_differing": 6,
+      "maximum_absolute_difference_from_prior_container": 1.5543122344752192e-15
+    },
+    "cohort_summary.csv": {
+      "sha256": "36a1b84c5a7d0309f49d3f1421f7299c361a9f6d4c2a4307c28ae266913cd9dd",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": true,
+      "prior_container_numeric_cells_differing": 0,
+      "maximum_absolute_difference_from_prior_container": 0.0
+    },
+    "dose_effects.csv": {
+      "sha256": "cf9d1d6cf4cddf853bbefb845b6b6dbfbafc09b6d03c97f39bccba2fee91d875",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": true,
+      "prior_container_numeric_cells_differing": 0,
+      "maximum_absolute_difference_from_prior_container": 0.0
+    },
+    "association_correlations.csv": {
+      "sha256": "11cea803a40aeadeb27b639a758f7e8df03365ea83b75c10a15b5968743b442b",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": true,
+      "prior_container_numeric_cells_differing": 0,
+      "maximum_absolute_difference_from_prior_container": 0.0
+    },
+    "model_uncertainty.csv": {
+      "sha256": "0c6e34cd9c94042edeaeb13ebbc78a176dd7e990a60081d5db7f024c3efcc30a",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": false,
+      "prior_container_numeric_cells_differing": 8,
+      "maximum_absolute_difference_from_prior_container": 1.5543122344752192e-15
+    },
+    "prediction_gain.csv": {
+      "sha256": "d8e4a436819a777d3de5ab85548a2a5ed1a2f4e494337485ca05b8da552e168a",
+      "identical_between_container_builds": true,
+      "matches_archived_native_hash": false,
+      "prior_container_numeric_cells_differing": 5,
+      "maximum_absolute_difference_from_prior_container": 2.4868995751603507e-14
+    }
+  },
+  "report": {
+    "pages": 7,
+    "size": "A4 portrait",
+    "vector_figures": 4,
+    "regenerated_tex_byte_identical_to_submission": true,
+    "all_original_pages_visually_reviewed": true,
+    "regenerated_figure_pages_visually_reviewed": true,
+    "original_report_all_raster_pixels_grayscale": true,
+    "submission_pdf_retained_from_original_archive": true
+  },
+  "english_only_check": {
+    "filenames_and_utf8_text": "PASS",
+    "pdf_text_and_metadata": "PASS (five PDFs)",
+    "png_text_metadata": "PASS (four PNGs)",
+    "visible_figure_labels": "PASS (four figures)"
+  },
+  "scope_note": "Build sources are unchanged after verification; later edits add English documentation and provenance records. The preflight commit is a local test fixture, not a BIOS611 history commit. Cross-environment last-digit floating-point differences do not change the generated LaTeX report."
+}

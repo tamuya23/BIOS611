@@ -1,0 +1,97 @@
+{
+  "commit": "58336ee81dfec78bb9e877b94ad81a6eafc92e94",
+  "started_at_utc": "20261207T212741Z",
+  "mode": "native; not Docker",
+  "original_repository": "/workspace/scratch/a43c2b81b10b/moa-final-project",
+  "clone": "/workspace/scratch/a43c2b81b10b/tooling/native-fresh-58336ee81dfe-20261207T212741Z/project",
+  "01-clone": {
+    "returncode": 0,
+    "log": "01-clone.log"
+  },
+  "02-checkout": {
+    "returncode": 0,
+    "log": "02-checkout.log"
+  },
+  "initial_artifacts": {
+    "source_data/train_features.csv": {
+      "exists": false
+    },
+    "source_data/train_drug.csv": {
+      "exists": false
+    },
+    "source_data/train_targets_scored.csv": {
+      "exists": false
+    },
+    "derived": {
+      "exists": false
+    },
+    "figures": {
+      "exists": false
+    },
+    "report.pdf": {
+      "exists": false
+    },
+    "report.tex": {
+      "exists": false
+    }
+  },
+  "initial_git_status": "",
+  "03-build-and-check": {
+    "returncode": 0,
+    "log": "03-build-and-check.log"
+  },
+  "04-incremental": {
+    "returncode": 0,
+    "log": "04-incremental.log"
+  },
+  "numeric_tables": {
+    "audit.csv": {
+      "actual_sha256": "c11565933616ceeb44ca131743764a19cfaf91f997c1e77b73376d6170d40deb",
+      "reference_sha256": "c11565933616ceeb44ca131743764a19cfaf91f997c1e77b73376d6170d40deb",
+      "identical": true
+    },
+    "design_counts.csv": {
+      "actual_sha256": "73c580712b135f446639b746237f282e05edb134f94759fe12ed5a96a6e76ad8",
+      "reference_sha256": "73c580712b135f446639b746237f282e05edb134f94759fe12ed5a96a6e76ad8",
+      "identical": true
+    },
+    "data_dictionary.csv": {
+      "actual_sha256": "8c3fe8a05da5c90c920adecc40858af0b18cbc3a9901790e285bdb33f62d6feb",
+      "reference_sha256": "8c3fe8a05da5c90c920adecc40858af0b18cbc3a9901790e285bdb33f62d6feb",
+      "identical": true
+    },
+    "model_metrics.csv": {
+      "actual_sha256": "eede1be77780a6cf42727fbd649981c53de8660651bc586b605f897574ad1940",
+      "reference_sha256": "eede1be77780a6cf42727fbd649981c53de8660651bc586b605f897574ad1940",
+      "identical": true
+    },
+    "cohort_summary.csv": {
+      "actual_sha256": "36a1b84c5a7d0309f49d3f1421f7299c361a9f6d4c2a4307c28ae266913cd9dd",
+      "reference_sha256": "36a1b84c5a7d0309f49d3f1421f7299c361a9f6d4c2a4307c28ae266913cd9dd",
+      "identical": true
+    },
+    "dose_effects.csv": {
+      "actual_sha256": "cf9d1d6cf4cddf853bbefb845b6b6dbfbafc09b6d03c97f39bccba2fee91d875",
+      "reference_sha256": "cf9d1d6cf4cddf853bbefb845b6b6dbfbafc09b6d03c97f39bccba2fee91d875",
+      "identical": true
+    },
+    "association_correlations.csv": {
+      "actual_sha256": "11cea803a40aeadeb27b639a758f7e8df03365ea83b75c10a15b5968743b442b",
+      "reference_sha256": "11cea803a40aeadeb27b639a758f7e8df03365ea83b75c10a15b5968743b442b",
+      "identical": true
+    },
+    "model_uncertainty.csv": {
+      "actual_sha256": "e465e9d63ae5ef0f3670d24768755237b806cf7fc5d3343c3981bdbdd73e828d",
+      "reference_sha256": "e465e9d63ae5ef0f3670d24768755237b806cf7fc5d3343c3981bdbdd73e828d",
+      "identical": true
+    },
+    "prediction_gain.csv": {
+      "actual_sha256": "ad1f08153822b3ba1d53f6915888c57b9781a5a02bb53996ea6627583ed4594d",
+      "reference_sha256": "ad1f08153822b3ba1d53f6915888c57b9781a5a02bb53996ea6627583ed4594d",
+      "identical": true
+    }
+  },
+  "final_git_status": "",
+  "result": "PASS",
+  "completed_at_utc": "2026-12-07T21:28:39.940424+00:00"
+}

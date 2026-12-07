@@ -1,0 +1,19 @@
+% Plain monochrome article typography; no colored headings or table fills.
+\usepackage{amsmath,amssymb,booktabs,longtable,array,caption,float}
+\usepackage{microtype}
+\usepackage{titling}
+\usepackage{xcolor}
+\AtBeginDocument{\hypersetup{hidelinks}\color{black}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\droptitle}{-1.0cm}
+\pretitle{\begin{center}\Large\bfseries}
+\posttitle{\par\end{center}\vspace{-0.6em}}
+\preauthor{\begin{center}\normalsize}
+\postauthor{\par\end{center}\vspace{-1.0em}}

@@ -1,0 +1,405 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  10pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% Plain monochrome article typography; no colored headings or table fills.
+\usepackage{amsmath,amssymb,booktabs,longtable,array,caption,float}
+\usepackage{microtype}
+\usepackage{titling}
+\usepackage{xcolor}
+\AtBeginDocument{\hypersetup{hidelinks}\color{black}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\droptitle}{-1.0cm}
+\pretitle{\begin{center}\Large\bfseries}
+\posttitle{\par\end{center}\vspace{-0.6em}}
+\preauthor{\begin{center}\normalsize}
+\postauthor{\par\end{center}\vspace{-1.0em}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Dose{,} Duration{,} and Cellular Response},
+  pdfauthor={Muyao Tang},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Dose, Duration, and Cellular Response}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{BIOS 611 Final Project}
+\author{Muyao Tang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Questions and data}\label{questions-and-data}
+
+I used the Kaggle Mechanisms of Action (MoA) dataset {[}1{]} to ask two
+questions: how do cell-response measurements differ across dose and time
+groups, and does gene expression improve prediction for drugs excluded
+from model fitting? I expected longer exposure to be associated with
+lower cell scores, while allowing individual drugs to have quite
+different responses.
+
+The feature table contains 23,814 measurement records and 876 columns. A
+record is an experimental signature, rather than a patient or a unique
+drug. There are 21,948 treated records and 1,866 vehicle-control
+records, covering 3,288 treated drugs. A second table links signatures
+to anonymous drug identifiers, and a third supplies 206 binary mechanism
+labels. Those labels describe the dataset; they are not the prediction
+outcomes in this project.
+
+\begin{table}[H]
+
+\caption{\label{tab:dictionary}Main variables in the three input tables.}
+\centering
+\begin{tabular}[t]{lll}
+\toprule
+Variable & Type & Description\\
+\midrule
+Signature identifier & Character & Identifies one measurement record\\
+Treatment group & Categorical & Drug treatment or vehicle control\\
+Exposure time & Integer & 24, 48, or 72 hours\\
+Dose category & Categorical & $D_1$ or $D_2$; concentrations are unavailable\\
+Drug identifier & Character & Identifies repeated records for the same drug\\
+\addlinespace
+Gene features & Numeric & 772 processed gene-expression measurements\\
+Cell features & Numeric & 100 processed cell-response measurements\\
+MoA targets & Binary & 206 scored mechanism annotations\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The inspected input tables had no missing entries or duplicate signature
+identifiers. Repeated measurements were uneven: the median was 6 per
+drug and the maximum was 718. I retained processed values at \(-10\) and
+\(10\), since the available documentation did not establish that they
+were errors. I also retained treated records with no positive MoA label;
+an unassigned mechanism does not establish a lack of biological
+activity.
+
+After calculating the scores below, I averaged repeated records within
+each drug, time and dose combination. This produced 18,989
+drug-condition rows. Figures 1--3 use the same 3,084 drugs observed in
+all six conditions. The other 204 drugs lack at least one condition and
+are excluded from these descriptive comparisons. The prediction analysis
+retains their available conditions.
+
+\section{Methods}\label{methods}
+
+\subsection{Control-based scores}\label{control-based-scores}
+
+Let \(x_{rf}\) be the processed value of feature \(f\) in record \(r\),
+with exposure time \(t_r\) and recorded dose category \(d_r\). I
+standardized each feature using vehicle controls from that same time and
+dose group:
+
+\[z_{rf} =
+\frac{x_{rf}-\widehat{\mu}^{(0)}_{f,t_r,d_r}}
+     {\widehat{\sigma}^{(0)}_{f,t_r,d_r}},\]
+
+where the superscript \((0)\) identifies control-based means and
+standard deviations. For each record, the cell score \(C_r\) averages
+the 100 standardized cell features, and the gene score \(G_r\) is the
+root mean square of the 772 standardized gene features:
+
+\[C_r = \frac{1}{100}\sum_{k=1}^{100} z^{\mathrm{cell}}_{rk},
+\qquad
+G_r = \left(\frac{1}{772}\sum_{k=1}^{772}
+                 \bigl(z^{\mathrm{gene}}_{rk}\bigr)^2\right)^{1/2}.\]
+
+Zero is the control average for \(C_r\). Lower scores indicate lower
+processed cell-feature values; they are not survival percentages. Larger
+\(G_r\) values indicate larger expression departures in either
+direction. Its control noise reference is approximately one. I
+calculated these scores before averaging repeated records, giving
+\(C_{jtd}\) and \(G_{jtd}\) for drug \(j\), time \(t\) and dose \(d\).
+The recorded categories \(D_1\) and \(D_2\) do not provide numerical
+concentrations or an established concentration ordering.
+
+\subsection{Paired comparisons and
+prediction}\label{paired-comparisons-and-prediction}
+
+For the complete-drug cohort, I compared dose categories within each
+drug and time using
+
+\[\Delta_{jt}=C_{j,t,D_2}-C_{j,t,D_1}.\]
+
+I also averaged the six conditions within each drug to examine the
+association between gene and cell scores. This gives one point per drug
+for Figure 3. Confidence intervals use 2,000 bootstrap resamples of
+whole drugs, preserving their repeated conditions. They are pointwise
+95\% percentile intervals, conditional on the estimated control
+references, with no multiplicity adjustment.
+
+For prediction, I fitted two linear regression models {[}3{]}:
+
+\[\begin{aligned}
+M_0:\quad C_{jtd} &= \alpha^{(0)}_{td}+\varepsilon^{(0)}_{jtd},\\
+M_1:\quad C_{jtd} &= \alpha^{(1)}_{td}+\beta G_{jtd}
+                     +\varepsilon^{(1)}_{jtd}.
+\end{aligned}\]
+
+Each model estimates an intercept for every time--dose group, equivalent
+to categorical time, categorical dose and their interaction. The second
+model adds a common linear gene-score slope. An 80/20 split of drug
+identifiers (seed 611) gave 2,630 training drugs and 658 test drugs. All
+conditions from a drug stayed in one set. Each condition received weight
+\(w_{jtd}=1/n_j\), where \(n_j\) is that drug's observed condition
+count, so every drug had equal total weight.
+
+The main test metric gives equal weight to each of the \(J\) test drugs:
+
+\[\operatorname{RMSE}
+=\left[\frac{1}{J}\sum_{j=1}^{J}\frac{1}{n_j}
+\sum_{(t,d)\in\mathcal{O}_j}
+\left(C_{jtd}-\widehat{C}_{jtd}\right)^2\right]^{1/2},\]
+
+where \(\mathcal{O}_j\) contains the observed conditions for drug \(j\).
+The prediction-error intervals resample the same test drugs for both
+models, holding the fitted models and split fixed. This is one held-out
+evaluation.
+
+\clearpage
+
+\section{Results}\label{results}
+
+\subsection{Cell-score distributions}\label{cell-score-distributions}
+
+Figure 1 compares the same drugs across all six conditions. The enlarged
+view makes the central distributions readable, while the full-range
+panel retains the tails. All values are used in the calculations.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth]{figures/figure1_cell_distributions} 
+
+}
+
+\caption{Cell-score distributions for the same 3,084 drugs in every group. Violin width represents density; boxes show the middle 50\% and median. Panel A enlarges the range from -2 to 1. Panel B retains the complete range, including outliers. The dashed line is the control average.}\label{fig:figure1}
+\end{figure}
+
+\(D_1\) generally had lower scores than \(D_2\) and a more pronounced
+negative tail. At 72 hours in \(D_1\), the mean was -0.71 and the median
+was -0.14. The difference shows how a relatively small number of large
+negative responses can pull the mean away from a typical drug's
+response.
+
+\clearpage
+
+\subsection{Differences between dose
+categories}\label{differences-between-dose-categories}
+
+Figure 2 compares dose categories within the same drugs. The mean
+\(D_2-D_1\) differences were 0.52, 0.37 and 0.40 at 24, 48 and 72 hours.
+All three intervals were above zero. At 24 hours, the interval was 0.49
+to 0.55.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth]{figures/figure2_paired_effects} 
+
+}
+
+\caption{Mean scores and paired dose differences. Panel A shows the mean cell scores over time. Panel B shows the mean within-drug difference, $D_2-D_1$. Bars are pointwise 95\% drug-bootstrap intervals for the means. They quantify uncertainty in the average, rather than a range containing 95\% of individual drug responses.}\label{fig:figure2}
+\end{figure}
+
+The average scores were lower at 48 hours than at 24 hours, but changed
+less between 48 and 72 hours. The time pattern therefore did not follow
+a steady decrease. The broad distributions in Figure 1 also show why
+this average pattern should not be interpreted as every drug's response.
+Numerical concentrations would be needed to estimate a
+concentration-response curve.
+
+\clearpage
+
+\subsection{Gene expression and cell
+score}\label{gene-expression-and-cell-score}
+
+Figure 3 uses one point per drug, averaging its scores across the same
+six conditions. Larger gene-expression departures tended to accompany
+lower cell scores. Pearson's correlation was -0.88 (95\% CI -0.91 to
+-0.85), whereas Spearman's rank correlation was -0.47 (95\% CI -0.51 to
+-0.44).
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth]{figures/figure3_gene_cell_association} 
+
+}
+
+\caption{Association between average gene and cell scores for 3,084 drugs. The solid line is an ordinary linear regression. The gray band is a pointwise 95\% drug-bootstrap interval for the fitted mean, with the line refitted in each resample. It is not a prediction interval for an individual drug.}\label{fig:figure3}
+\end{figure}
+
+The stronger Pearson correlation suggests that the long, large-response
+tail has considerable influence on the linear relationship. The narrow
+band describes uncertainty in the fitted mean; individual drugs vary
+much more widely. This is a between-drug association in measured
+responses and does not establish that expression changes cause the
+cell-score changes.
+
+\clearpage
+
+\subsection{Prediction on unseen
+drugs}\label{prediction-on-unseen-drugs}
+
+Adding gene score reduced held-out RMSE from 1.206 to 0.766. The paired
+reduction was 0.440 score units (95\% CI 0.288 to 0.598), or 36.5\%.
+Figure 4 shows both the predictions and uncertainty in the error
+comparison.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth]{figures/figure4_model_validation} 
+
+}
+
+\caption{Prediction on held-out drugs. Panel A compares observed and predicted cell scores from the model including gene response; the dashed line denotes perfect prediction. Panel B compares RMSE with 95\% paired test-drug bootstrap intervals. Both models use the same 658 test drugs and 3,779 observed conditions, with equal total weight per drug.}\label{fig:figure4}
+\end{figure}
+
+\begin{table}[H]
+
+\caption{\label{tab:model-table}Performance on the held-out drugs.}
+\centering
+\begin{tabular}[t]{lccc}
+\toprule
+Model & Test RMSE (95\% CI) & Test MAE & $R^2$\\
+\midrule
+Time and dose & 1.206 (1.027, 1.401) & 0.657 & 0.019\\
+Time, dose and gene score & 0.766 (0.684, 0.850) & 0.483 & 0.604\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gene-score model also lowered mean absolute error for 69.3\% of test
+drugs. Some of the strongest responses remained poorly predicted. The
+model requires measured gene expression, so it does not predict a drug's
+response before any experiment.
+
+\clearpage
+
+\section{Conclusions and next steps}\label{conclusions-and-next-steps}
+
+The clearest dose result was a higher mean cell score in \(D_2\) at each
+time. Treatment duration gave a less simple pattern, and the negative
+tails showed why means and medians can lead to different impressions.
+The gene summary added predictive information beyond time and dose when
+entire drugs were excluded from model fitting.
+
+Interpretation is limited by the processed features, unavailable batch
+information and missing concentrations. The descriptive comparisons
+apply to drugs observed in all six conditions. Averaging cell features
+also hides cell-line-specific responses. I would next use the
+organizers' feature mappings {[}2{]} to examine individual cell lines
+and repeat the training/test split to assess how stable the prediction
+gain is. The current test-error intervals do not include the variation
+from fitting new training sets.
+
+\section{Reproducing the analysis}\label{reproducing-the-analysis}
+
+From the project root, run \texttt{make\ report.pdf}. The Makefile
+downloads and checks the inputs, prepares the data, fits the models,
+calculates the bootstrap summaries, draws the four figures and compiles
+this report with LaTeX. The README gives the Docker build and run
+commands. The input files come from a fixed version of a public mirror
+{[}4{]} and are verified against recorded SHA-256 checksums. The
+original data remain subject to the Kaggle competition rules {[}5{]}.
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Kaggle / Laboratory for Innovation Science at Harvard.
+  \href{https://www.kaggle.com/competitions/lish-moa/data}{Mechanisms of
+  Action (MoA) Prediction: data description}.
+\item
+  LISHarvard. \href{https://github.com/LISHarvard/moa_challenge}{Gene
+  and cell feature mappings}.
+\item
+  Toups, V.
+  \href{https://gitlab.com/vincent-toups/outer-planets/-/tree/main/13-regression-and-classification}{Regression
+  and classification}.
+\item
+  P. R. Mier.
+  \href{https://github.com/pablormier/kaggle-lish-moa-annotated/tree/dd5df1650c25c88617759cf07506372f7f9a0a64/dataset/kaggle}{Mirror
+  of the original Kaggle files}.
+\item
+  Kaggle. \href{https://www.kaggle.com/competitions/lish-moa/rules}{MoA
+  competition rules}.
+\end{enumerate}
+
+\end{document}

@@ -44,9 +44,9 @@ for (stem in c("figure1_cell_distributions", "figure2_paired_effects",
     stopifnot(file.exists(f), file.info(f)$size > 5000)
   }
 }
-html <- paste(readLines("report.html", warn = FALSE), collapse = "\n")
-visible_text <- gsub("<[^>]*>", " ", html)
-stopifnot(grepl("Dose, Duration, and Cellular Response", html, fixed = TRUE),
-          length(gregexpr("data:image/png;base64,", html, fixed = TRUE)[[1]]) == 4,
-          !grepl("\\b(PLACEHOLDER|TODO|NaN)\\b", visible_text))
-message("Checks passed: complete drug cohort, paired effects, drug-heldout metrics, and four embedded statistical figures.")
+stopifnot(file.exists("report.tex"), file.exists("report.pdf"))
+tex <- paste(readLines("report.tex", warn = FALSE), collapse = "\n")
+stopifnot(grepl("Dose, Duration, and Cellular Response", tex, fixed = TRUE),
+          length(gregexpr("\\includegraphics", tex, fixed = TRUE)[[1]]) == 4,
+          !grepl("\\b(PLACEHOLDER|TODO|NaN)\\b", tex))
+message("Checks passed: complete drug cohort, paired effects, drug-heldout metrics, and four LaTeX statistical figures.")

@@ -1,0 +1,72 @@
+{
+  "pages": 7,
+  "page_checks": [
+    {
+      "page": 1,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 2871,
+      "all_text_black": true
+    },
+    {
+      "page": 2,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 1941,
+      "all_text_black": true
+    },
+    {
+      "page": 3,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 1302,
+      "all_text_black": true
+    },
+    {
+      "page": 4,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 1479,
+      "all_text_black": true
+    },
+    {
+      "page": 5,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 1518,
+      "all_text_black": true
+    },
+    {
+      "page": 6,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 1620,
+      "all_text_black": true
+    },
+    {
+      "page": 7,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "non_grayscale_pixels": 0,
+      "literal_underscores": 0,
+      "text_characters": 1662,
+      "all_text_black": true
+    }
+  ],
+  "latex_tables": 2,
+  "vector_figures": 4,
+  "math_blocks": 5,
+  "all_pages_visually_reviewed": true
+}

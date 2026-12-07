@@ -1,90 +1,35 @@
-# Reproducing and demonstrating the project
+# Reproducing the submission
 
-## Current validation status
+## Build outputs and dependencies
 
-The report and analysis have passed a clean-clone build in the declared native
-R environment. The raw files were downloaded, their checksums were verified,
-and six key result tables matched the delivered analysis byte for byte. See
-`docs/validation.md` for that record.
+The submitted report is `report.pdf`. The build follows this sequence:
 
-PDF generation is also part of the Make pipeline. The native PDF build and
-validation passed with WeasyPrint 70.0, pypdf 7.2.0, and DejaVu 2.37 from the
-declared environment. `make report.pdf` generates the HTML and a six-page A4
-PDF from the same source, and `make check` parses the PDF and checks its text
-and four embedded figures.
+1. Download three input CSV files and verify their SHA-256 checksums.
+2. Prepare the control-based scores and drug-condition data.
+3. Fit the two regression models and calculate the bootstrap summaries.
+4. Draw four figures as monochrome PNG files and vector PDF files.
+5. Knit `report.Rmd` to `report.tex`, then compile it with XeLaTeX.
 
-**The Docker build and container execution have not been completed in the
-preparation workspace.** The supplied verification script is ready to run on
-a computer with a working Docker engine. A successful native R run does not
-substitute for this container check.
+Equations and mathematical subscripts are LaTeX. Tables use the LaTeX
+`booktabs` package, and the report includes the vector PDF versions of the
+figures. The build has no browser, HTML-to-PDF, or manual printing step.
 
-## One-command Docker verification
+`config/environment.yml` pins the direct R packages, Pandoc, Make, and Python
+PDF-validation dependencies. The Dockerfile installs XeLaTeX, the required
+TeX packages, and Noto fonts for the figure labels. `config/latex.json`
+specifies the compiler and repeat-pass limit.
+Make records the file dependencies between download, preparation, analysis,
+figures, LaTeX source, and the final PDF.
 
-Open a terminal at the project root, with Docker running, and execute:
+The source data are fetched automatically; a Kaggle login is not required for
+the checksum-verified public mirror recorded in `provenance/data_manifest.json`.
+The first image build and first data download require internet access.
 
-```bash
-bash scripts/verify_docker.sh
-```
+## Build with Docker
 
-Use Terminal on macOS or a WSL2 terminal with Docker Desktop integration on
-Windows. Linux users can use Docker Engine or an already configured rootless
-Docker engine. The script uses Bash syntax and is not a PowerShell script.
-
-The default platform is `linux/amd64`, matching the native validation
-architecture and the declared environment. Docker Desktop on Apple Silicon
-can run this platform with emulation. If a different supported platform is
-required, specify it explicitly:
-
-```bash
-bash scripts/verify_docker.sh --platform linux/arm64
-```
-
-That architecture has not been validated in this project. `--platform native`
-lets Docker choose its native platform. Inspect all available options with:
-
-```bash
-bash scripts/verify_docker.sh --help
-```
-
-The first image build needs internet access to obtain the base image and
-software. The first analysis build needs internet access to obtain the three
-source CSVs. Allow time for these downloads before the presentation.
-
-The script verifies the committed source. It stops if tracked changes or
-untracked files would make the working copy different from the commit. Commit
-intended source changes first. Ignored raw data and generated results do not
-make the repository dirty.
-
-### What the verifier does
-
-1. Checks that Git and a real Docker engine are available.
-2. Clones the current local Git repository into a fresh temporary directory.
-   No GitHub account or network repository is needed for this clone.
-3. Confirms that the clone has no raw data, derived data, report, or figures.
-4. Builds the supplied `Dockerfile` and runs `make -j2 check` inside it,
-   including the HTML and PDF report targets and PDF-content validation.
-5. Checks that `make -q report.html report.pdf` reports no pending work.
-6. Saves the numeric results, runs `make clean` in the temporary clone, and
-   rebuilds in the same container image.
-7. Compares nine numeric tables byte for byte across those two builds.
-8. Saves both regenerated reports, figures, image ID, commit ID, and logs under
-   `validation/docker-<UTC timestamp>-<PID>/`.
-
-Only successful completion writes `PASS` to `status.txt`. A failure writes
-`FAIL` and retains the temporary clone for diagnosis. The script does not
-clean or replace the original project's results. A successful run removes its
-temporary clone unless `--keep-workdir` is supplied. It leaves the uniquely
-named local image available; the final message gives its exact removal
-command if it is no longer needed.
-
-The engine must be local to this computer, including Docker Desktop's local
-virtual machine. A remote Docker endpoint cannot bind-mount this computer's
-temporary directory without separate remote staging, which the script does
-not perform.
-
-## Manual Docker commands
-
-For an ordinary local Docker engine or Docker Desktop:
+Run these commands from the project root (`final_project/` within the BIOS611
+course repository) using a local Docker engine or Docker Desktop. Windows
+users should use a WSL2 terminal with Docker integration.
 
 ```bash
 docker build --platform linux/amd64 -t moa-final-project .
@@ -94,69 +39,68 @@ docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
   -v "$PWD:/project" -w /project moa-final-project make check
 ```
 
-Open `report.pdf` for the A4 report, or `report.html` in a browser. The HTML
-includes its figures, so it can be opened without additional image files.
-Both report formats are generated by Make. The PDF step uses the HTML's
-existing print layout and explicit packaged fonts; a browser-print step is
-not required. `make` and `make report` also build both formats.
+Open `report.pdf`. Its intermediate source, `report.tex`, remains available for
+inspection. The PDF, LaTeX source and four PNG/PDF figure pairs are included in
+Git for direct reading. `make` and `make report` also build the PDF. `make help` lists the
+other targets. `make clean` removes the generated report, figures, and derived
+data while retaining the downloaded, checksum-verified inputs.
 
-For an already configured rootless Docker engine, use `--user 0:0` in these
-manual run commands. Rootless Docker maps container root to the caller's host
-UID. The verification script detects rootless Docker and makes this choice
-automatically. See Docker's [UID/GID mapping documentation](https://docs.docker.com/engine/security/rootless/uid-gid-mapping/).
+For an already configured rootless Docker engine, use `--user 0:0` in the
+manual run commands. The automated verifier below detects this configuration.
+The default validation platform is `linux/amd64`; `linux/arm64` has not been
+validated for this project.
 
-## A short terminal demonstration
+## Check a fresh Git clone
 
-Complete the build before class. During a short live demonstration, use the
-already built image and cached inputs rather than starting software downloads.
-On the host, show the source history:
-
-```bash
-git log --oneline -5
-```
-
-Then show the build target and scientific checks in the container or declared
-native environment:
+The course's reproducibility check starts from a fresh checkout. After
+committing the intended source files, run:
 
 ```bash
-make help
-make report.pdf
-make check
+bash scripts/verify_docker.sh
 ```
 
-On a host without those dependencies, open the container before running the
-`make` commands:
+The script needs Git, a running local Docker engine, and internet access. A
+public GitHub repository is not needed: it clones the local Git repository.
+It checks the committed version and stops if uncommitted changes within this
+project would make that version differ from the working copy. Unrelated course
+files, including untracked assignments, do not prevent the check.
+
+The verifier:
+
+1. Creates an isolated clone of the repository, selects the project directory,
+   and confirms raw CSVs and derived analysis data are absent.
+2. Builds the supplied Dockerfile, removes the submitted report and figure
+   deliverables with `make clean` only inside the isolated project, and runs
+   `make -j2 check` in the container.
+3. Confirms that `make -q report.pdf` requires no additional work.
+4. Runs `make clean` in the isolated clone, then builds and checks it again in
+   the same container image.
+5. Compares all nine numerical CSV tables byte for byte between the builds.
+6. Saves the regenerated PDF, LaTeX source, figures, commit and image IDs,
+   checks, and logs in `validation/docker-<UTC timestamp>-<PID>/`.
+
+Only successful completion writes `PASS` to `status.txt`. A failure writes
+`FAIL` and retains the isolated clone for diagnosis. The original working
+copy is never cleaned. The image is retained, and the script prints its
+optional cleanup command. Additional options are documented by:
 
 ```bash
-docker run --rm -it --platform linux/amd64 --user "$(id -u):$(id -g)" \
-  -v "$PWD:/project" -w /project moa-final-project bash
+bash scripts/verify_docker.sh --help
 ```
 
-Explain that Make reads file dependencies and reruns only affected steps.
-Show `report.html` in the browser and one of the CSV tables in `derived/`.
-Keep the report PDF and the standalone four-figure PDF available as an offline
-presentation backup. A live terminal demonstration is a prepared option, not
-a presentation requirement established by the available rubric.
+## Validation status
 
-## Why Docker was not installed in the preparation workspace
+The native R analysis was rebuilt from downloaded, verified inputs. All nine
+numerical CSV outputs matched the previous analysis byte for byte. The
+submission uses the four regenerated monochrome statistical figures and a
+native XeLaTeX build. The exact build and PDF-validation record is in
+`docs/validation.md`.
 
-The inspected workspace had no Docker/Podman CLI, daemon, or socket. It ran as
-UID 1000 with zero effective capabilities and `NoNewPrivs: 1`. Basic unprivileged
-user and mount namespaces worked, and subordinate UID/GID ranges were present,
-but the `newuidmap` and `newgidmap` helpers were absent.
-
-Docker's supported [rootless prerequisites](https://docs.docker.com/engine/security/rootless/)
-require those host helpers to map multiple UIDs/GIDs. They are the privileged
-helper exception in the rootless setup. The Linux kernel's
-[`no_new_privs` documentation](https://docs.kernel.org/userspace-api/no_new_privs.html)
-explains that this inherited flag cannot be unset and prevents execution from
-gaining privileges through setuid, setgid, or file capabilities. Taken together,
-these observations mean that downloading ordinary Docker binaries here would
-not establish the supported UID-mapping prerequisite. No host security
-settings, privilege controls, or account mappings were changed.
-
-Docker's [nested rootless guidance](https://docs.docker.com/engine/security/rootless/tips/)
-also depends on privileged container setup. This project does not assume those
-privileges or represent another execution mechanism as a Docker test. The
-remaining container test should therefore run on a computer with an existing
-working engine using the command above.
+On 2026-12-07, the Docker image build and two complete container builds
+passed for `linux/amd64` in an isolated course-repository layout. The
+incremental check passed and all nine numerical CSV tables were byte-identical
+between those builds. The regenerated seven-page report was checked, and its
+LaTeX source exactly matches the submitted source. Full details and source
+hashes are in `docs/validation.md` and
+`provenance/docker_build/verification.json`. Native `linux/arm64` execution
+has not been verified. No external or private local data files are needed.

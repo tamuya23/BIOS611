@@ -14,6 +14,4 @@ dependencies:
   - make=4.4.1
   - pandoc=3.14
   - python=3.12
-  - weasyprint=70.0
   - pypdf=7.2.0
-  - font-ttf-dejavu=2.37

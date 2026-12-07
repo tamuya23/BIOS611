@@ -7,7 +7,7 @@ usage() {
   cat <<'USAGE'
 Usage: bash scripts/verify_docker.sh [options]
 
-Build the supplied Dockerfile and reproduce both reports in an isolated clone.
+Build the supplied Dockerfile and reproduce the PDF report in an isolated clone.
 The original working tree and its generated results are not cleaned.
 
 Options:
@@ -64,15 +64,17 @@ for command_name in git docker tee cmp mktemp; do
     fail "Required command '$command_name' is unavailable. Install/start Docker Desktop or Docker Engine before verification."
 done
 script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-repo_root=$(git -C "$script_dir/.." rev-parse --show-toplevel) ||
+project_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+repo_root=$(git -C "$project_root" rev-parse --show-toplevel) ||
   fail 'Run this from the supplied Git repository (including its .git directory).'
-if [ -n "$(git -C "$repo_root" status --porcelain --untracked-files=normal)" ]; then
-  fail 'The repository has uncommitted source changes or untracked files. Commit or preserve those changes first so the checked commit matches the intended project.'
+project_path=$(git -C "$project_root" rev-parse --show-prefix)
+if [ -n "$(git -C "$project_root" status --porcelain --untracked-files=normal -- .)" ]; then
+  fail 'The project has uncommitted changes or untracked files. Commit or preserve those changes first so the checked commit matches the intended project.'
 fi
 
 stamp=$(date -u '+%Y%m%dT%H%M%SZ')-$$
 if [ -z "$log_dir" ]; then
-  log_dir="$repo_root/validation/docker-$stamp"
+  log_dir="$project_root/validation/docker-$stamp"
 fi
 [ ! -e "$log_dir/status.txt" ] || fail 'The selected log directory already contains a verification record. Choose a new directory.'
 mkdir -p -- "$log_dir"
@@ -114,18 +116,18 @@ case "$security_options" in
 esac
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/moa-docker-check.XXXXXXXX")
 touch "$work_dir/.moa-verification-workdir"
-clone_root="$work_dir/project"
+clone_repo_root="$work_dir/repository"
 commit=$(git -C "$repo_root" rev-parse HEAD)
-git clone --quiet --no-hardlinks "$repo_root" "$clone_root"
-git -C "$clone_root" checkout --quiet --detach "$commit"
-# A Git clone must not inherit any ignored input or generated artifacts.
+git clone --quiet --no-hardlinks "$repo_root" "$clone_repo_root"
+git -C "$clone_repo_root" checkout --quiet --detach "$commit"
+clone_root="$clone_repo_root/${project_path%/}"
+[ -f "$clone_root/Makefile" ] || fail 'The committed project Makefile was not found in the clone.'
+# Raw inputs and derived data must be absent even when report deliverables
+# are intentionally tracked. Those deliverables are cleaned below.
 for name in train_features.csv train_drug.csv train_targets_scored.csv; do
   [ ! -e "$clone_root/source_data/$name" ] || fail 'Fresh clone unexpectedly contains raw data.'
 done
 [ ! -d "$clone_root/derived" ] || fail 'Fresh clone unexpectedly contains derived artifacts.'
-[ ! -e "$clone_root/report.html" ] || fail 'Fresh clone unexpectedly contains a generated report.'
-[ ! -e "$clone_root/report.pdf" ] || fail 'Fresh clone unexpectedly contains a generated PDF report.'
-[ ! -d "$clone_root/figures" ] || fail 'Fresh clone unexpectedly contains generated figures.'
 
 {
   printf 'Commit: %s\n' "$commit"
@@ -133,6 +135,7 @@ done
   printf 'Container user: %s\n' "$container_user"
   printf 'Image tag: %s\n' "$image_tag"
   printf 'Clone: %s\n' "$clone_root"
+  printf 'Project path in repository: %s\n' "${project_path:-.}"
 } > "$log_dir/run-details.txt"
 
 run_logged() {
@@ -158,9 +161,14 @@ if [ "$platform" != native ]; then
 fi
 run_logged 01-build-image "${build_command[@]}" --tag "$image_tag" "$clone_root"
 docker image inspect --format '{{.Id}}' "$image_tag" > "$log_dir/image-id.txt"
+# Remove committed report/figure deliverables only in the isolated project.
+run_logged 01a-clean-deliverables run_container make clean
+[ ! -e "$clone_root/report.pdf" ] || fail 'Initial clean left the PDF report.'
+[ ! -e "$clone_root/report.tex" ] || fail 'Initial clean left the LaTeX source.'
+[ ! -d "$clone_root/figures" ] || fail 'Initial clean left generated figures.'
 run_logged 02-first-build run_container make -j2 check
 # A successful report build should require no work on the second invocation.
-run_logged 03-incremental-check run_container make -q report.html report.pdf
+run_logged 03-incremental-check run_container make -q report.pdf
 
 summary_files=(audit.csv design_counts.csv data_dictionary.csv model_metrics.csv
   cohort_summary.csv dose_effects.csv association_correlations.csv
@@ -181,8 +189,8 @@ for name in "${summary_files[@]}"; do
   fi
   printf 'IDENTICAL %s\n' "$name" | tee -a "$log_dir/table-comparison.txt"
 done
-cp "$clone_root/report.html" "$log_dir/report.html"
 cp "$clone_root/report.pdf" "$log_dir/report.pdf"
+cp "$clone_root/report.tex" "$log_dir/report.tex"
 mkdir -p "$log_dir/figures"
 cp "$clone_root"/figures/*.png "$clone_root"/figures/*.pdf "$log_dir/figures/"
 

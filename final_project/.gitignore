@@ -1,11 +1,15 @@
-# Rebuildable data and outputs
+# Rebuildable data and temporary outputs. The report and figures are submitted.
 source_data/*.csv
 source_data/*.zip
 source_data/*.part
 derived/
-figures/
 report.html
-report.pdf
+report.aux
+report.log
+report.out
+report.toc
+report.xdv
+report.synctex.gz
 report.knit.md
 report.utf8.md
 report_files/

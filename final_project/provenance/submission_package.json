@@ -1,0 +1,19 @@
+{
+  "artifact_name": "MoA_Final_Project.zip",
+  "archive_sha256": "948adcf2c44d6c71b241fd168c9e14b4064db4ac4e968826ade9116e7dcf53f9",
+  "source_conversation_id": "6aadbd01-cd84-832b-b64f-0d609bd2bb74",
+  "source_artifact_reference": "sandbox:/workspace/scratch/a43c2b81b10b/deliverables/submission/MoA_Final_Project.zip",
+  "version": "Final submission: seven-page monochrome XeLaTeX report",
+  "original_deliverables_sha256": {
+    "report.pdf": "ac528e55e9db559065de5f7647b909f9a829a59da4d7df272fb5cd02254790ef",
+    "report.tex": "139dd6c2a50d186975a53e8256e6144d711ff9c55d02b279bc165db04d721f79",
+    "report.Rmd": "34e4348a69e301c8dfe06db54701f2772233a0b8126a71804c26adb07ee0b80c"
+  },
+  "integration_changes": [
+    "Exclude nested .git when copying into the course repository",
+    "Track report.pdf, report.tex and four PNG/PDF figure pairs",
+    "Support the final_project subdirectory and unrelated untracked course files in the Docker verifier",
+    "Clean committed deliverables only inside the isolated verification clone",
+    "Update repository instructions and record local validation"
+  ]
+}

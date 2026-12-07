@@ -14,6 +14,13 @@ derived
 figures
 report.html
 report.pdf
+report.tex
+report.aux
+report.log
+report.out
+report.toc
+report.xdv
+report.synctex.gz
 report_files
 report.knit.md
 report.utf8.md

@@ -1,0 +1,5 @@
+{
+  "engine": "xelatex",
+  "minimum_passes": 2,
+  "maximum_passes": 4
+}

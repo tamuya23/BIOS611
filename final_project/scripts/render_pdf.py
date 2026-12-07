@@ -1,75 +1,54 @@
 #!/usr/bin/env python3
-"""Print the self-contained HTML report to A4 and validate the resulting PDF."""
+"""Compile the generated LaTeX report with XeLaTeX and validate the PDF."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
+import json
 from pathlib import Path
+import re
+import shutil
+import subprocess
 import sys
-import tempfile
 
 from pypdf import PdfReader
-from weasyprint import CSS, HTML
-from weasyprint.text.fonts import FontConfiguration
 
 
 TITLE = "Dose, Duration, and Cellular Response"
-FONT_FILES = (
-    ("DejaVuSansCondensed.ttf", "normal", 400),
-    ("DejaVuSansCondensed-Bold.ttf", "normal", 700),
-    ("DejaVuSansCondensed-Oblique.ttf", "italic", 400),
-    ("DejaVuSansCondensed-BoldOblique.ttf", "italic", 700),
+FIGURES = (
+    "figures/figure1_cell_distributions.pdf",
+    "figures/figure2_paired_effects.pdf",
+    "figures/figure3_gene_cell_association.pdf",
+    "figures/figure4_model_validation.pdf",
 )
 
 
-def print_styles(font_config: FontConfiguration) -> CSS:
-    """Use declared font files, independent of fonts installed on the host."""
-    required = [item[0] for item in FONT_FILES] + ["DejaVuSansMono.ttf"]
-    candidates = (
-        Path(sys.prefix) / "fonts",  # conda-forge font-ttf-dejavu
-        Path("/usr/share/fonts/truetype/dejavu"),
-    )
-    font_dir = next(
-        (path for path in candidates if all((path / name).is_file() for name in required)),
-        None,
-    )
-    if font_dir is None:
-        raise RuntimeError(
-            "DejaVu font files are missing. Use the environment declared in "
-            "config/environment.yml (font-ttf-dejavu=2.37)."
-        )
-    rules = [
-        '@font-face { font-family: "MoA Report"; '
-        f'font-style: {style}; font-weight: {weight}; '
-        f'src: url("{(font_dir / filename).as_uri()}"); }}'
-        for filename, style, weight in FONT_FILES
-    ]
-    rules.append(
-        '@font-face { font-family: "MoA Code"; '
-        f'src: url("{(font_dir / "DejaVuSansMono.ttf").as_uri()}"); }}'
-    )
-    # The HTML already embeds assets/report.css, including A4 size, margins,
-    # and section page breaks. User styles need !important to override its
-    # system-font fallback; other layout rules remain in the shared CSS.
-    rules.append(
-        'body { font-family: "MoA Report" !important; }\n'
-        'code, pre { font-family: "MoA Code" !important; }\n'
-        '@page { @bottom-right { content: counter(page); '
-        'font: 9pt "MoA Report"; color: #526573; } }'
-    )
-    return CSS(string="\n".join(rules), font_config=font_config)
+def validate_source(source: Path) -> int:
+    """Check the actual TeX input for four vector figures and typeset maths."""
+    text = source.read_text(encoding="utf-8")
+    included = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text)
+    # knitr may omit the .pdf suffix; XeLaTeX prefers PDF for these graphics.
+    included = [name if Path(name).suffix else name + ".pdf" for name in included]
+    if sorted(included) != sorted(FIGURES):
+        raise ValueError(f"Expected the four statistical PDF figures; found {included}.")
+    if not all((source.parent / name).is_file() for name in FIGURES):
+        raise FileNotFoundError("A figure referenced by the LaTeX report is missing.")
+    if not re.search(r"(?<!\\)_[{A-Za-z0-9]", text) or "\\[" not in text:
+        raise ValueError("The report must contain genuine LaTeX maths and subscripts.")
+    if "\\toprule" not in text or "\\bottomrule" not in text:
+        raise ValueError("The report's LaTeX tables are missing booktabs rules.")
+    return len(included)
 
 
-def validate_pdf(path: Path) -> tuple[int, int]:
-    """Parse all pages, image streams, and key report text; reject bad output."""
+def validate_pdf(path: Path, source: Path) -> tuple[int, int]:
+    """Parse every page and check the text accompanying the four figures."""
+    figures = validate_source(source)
     if not path.is_file() or path.stat().st_size < 5000:
         raise ValueError(f"Missing or unexpectedly small PDF: {path}")
     reader = PdfReader(path, strict=True)
     if reader.is_encrypted or not reader.pages:
         raise ValueError("The report PDF must contain readable, unencrypted pages.")
     texts = []
-    images = set()
     for number, page in enumerate(reader.pages, start=1):
         width, height = float(page.mediabox.width), float(page.mediabox.height)
         if abs(width - 595.276) > 1 or abs(height - 841.890) > 1:
@@ -77,55 +56,88 @@ def validate_pdf(path: Path) -> tuple[int, int]:
         contents = page.get_contents()
         if contents is None or not contents.get_data():
             raise ValueError(f"PDF page {number} has no content stream.")
+        if not contents.operations:
+            raise ValueError(f"PDF page {number} has no drawing operations.")
         texts.append(page.extract_text() or "")
-        # WeasyPrint shares the image resource dictionary across pages.
-        # Count unique decoded images rather than counting it once per page.
-        for image in page.images:
-            images.add(hashlib.sha256(image.data).hexdigest())
     text = " ".join(" ".join(texts).split())
-    required = [TITLE, "What I learned", "Running the analysis"] + [
-        f"Figure {number}." for number in range(1, 5)
-    ]
-    missing = [phrase for phrase in required if phrase not in text]
+    required = (TITLE, "Questions and data", "Methods", "Results",
+                "Conclusions and next steps", "Reproducing the analysis", "References")
+    # TeX positioning may affect extracted whitespace without changing the words.
+    compact = re.sub(r"\s+", "", text)
+    missing = [phrase for phrase in required
+               if re.sub(r"\s+", "", phrase) not in compact]
     if missing:
         raise ValueError(f"Expected report text is missing from the PDF: {missing}")
-    if len(images) != 4:
-        raise ValueError(f"Expected four embedded figures; found {len(images)}.")
-    return len(reader.pages), len(images)
+    for number in range(1, 5):
+        if not re.search(rf"Figure\s*{number}\s*[:.]", text):
+            raise ValueError(f"The caption for Figure {number} is missing from the PDF.")
+    if re.search(r"\b(?:PLACEHOLDER|TODO|NaN)\b", text):
+        raise ValueError("The PDF contains an unfinished or invalid result marker.")
+    return len(reader.pages), figures
+
+
+def compile_pdf(source: Path, output: Path, configuration: Path) -> tuple[int, int]:
+    settings = json.loads(configuration.read_text(encoding="utf-8"))
+    engine = settings["engine"]
+    minimum = int(settings["minimum_passes"])
+    maximum = int(settings["maximum_passes"])
+    if engine != "xelatex" or not 2 <= minimum <= maximum <= 6:
+        raise ValueError("Invalid XeLaTeX configuration in config/latex.json.")
+    executable = shutil.which(engine)
+    if executable is None:
+        raise RuntimeError("XeLaTeX is missing. Build and use the supplied Dockerfile.")
+    validate_source(source)
+    build_dir = source.parent / "derived" / "build" / "latex"
+    build_dir.mkdir(parents=True, exist_ok=True)
+    # Do not reuse cross-references from an older document.
+    for suffix in ("aux", "log", "out", "toc", "xdv", "pdf"):
+        (build_dir / f"{source.stem}.{suffix}").unlink(missing_ok=True)
+    command = [executable, "-interaction=nonstopmode", "-halt-on-error",
+               "-file-line-error", "-no-shell-escape",
+               f"-output-directory={build_dir}", source.name]
+    rerun = re.compile(
+        r"Rerun to get cross-references right|Label\(s\) may have changed|"
+        r"Table widths have changed|Package rerunfilecheck Warning:"
+    )
+    for number in range(1, maximum + 1):
+        result = subprocess.run(command, cwd=source.parent, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, check=False)
+        transcript = build_dir / f"pass-{number}.log"
+        transcript.write_text(result.stdout, encoding="utf-8")
+        if result.returncode:
+            print("\n".join(result.stdout.splitlines()[-45:]), file=sys.stderr)
+            raise RuntimeError(f"XeLaTeX failed; see {transcript}.")
+        if number >= minimum and not rerun.search(result.stdout):
+            break
+    else:
+        raise RuntimeError(f"XeLaTeX still requests a rerun after {maximum} passes.")
+    candidate = build_dir / f"{source.stem}.pdf"
+    pages, figures = validate_pdf(candidate, source)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    # Publish only a PDF that compiled and passed its content checks.
+    candidate.replace(output)
+    return pages, figures
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("report.html"))
+    parser.add_argument("--input", type=Path, default=Path("report.tex"))
     parser.add_argument("--output", type=Path, default=Path("report.pdf"))
+    parser.add_argument("--config", type=Path, default=Path("config/latex.json"))
     parser.add_argument("--check", action="store_true", help="Validate the existing PDF only")
     args = parser.parse_args()
+    source, output = args.input.resolve(), args.output.resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"Missing {args.input}; run make report.tex first.")
+    if source == output:
+        raise ValueError("Input LaTeX and output PDF must have different paths.")
     if args.check:
-        pages, figures = validate_pdf(args.output)
-        print(f"Verified {args.output}: {pages} A4 pages, {figures} embedded figures")
-        return
-    if not args.input.is_file():
-        raise FileNotFoundError(f"Missing {args.input}; run make report.html first.")
-    output = args.output.resolve()
-    if args.input.resolve() == output:
-        raise ValueError("Input HTML and output PDF must have different paths.")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    font_config = FontConfiguration()
-    with tempfile.NamedTemporaryFile(
-        prefix=f".{output.stem}-", suffix=".tmp.pdf", dir=output.parent, delete=False
-    ) as stream:
-        temporary = Path(stream.name)
-    try:
-        HTML(filename=str(args.input.resolve())).write_pdf(
-            str(temporary),
-            stylesheets=[print_styles(font_config)],
-            font_config=font_config,
-        )
-        pages, figures = validate_pdf(temporary)
-        temporary.replace(output)
-    finally:
-        temporary.unlink(missing_ok=True)
-    print(f"Built {args.output}: {pages} A4 pages, {figures} embedded figures")
+        pages, figures = validate_pdf(output, source)
+        verb = "Verified"
+    else:
+        pages, figures = compile_pdf(source, output, args.config.resolve())
+        verb = "Built"
+    print(f"{verb} {args.output}: {pages} A4 pages, {figures} vector figures, LaTeX maths")
 
 
 if __name__ == "__main__":
